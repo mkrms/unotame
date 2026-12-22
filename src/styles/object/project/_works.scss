@@ -2,7 +2,6 @@
 // 実績カード 1 枚分は object/component/_work-card.scss（S-3）。ここには並べ方と絞り込み UI を置く。
 // works-list L-8: legacy の li { display: none }・.is-show・.is-active は移さない。
 // 非表示は hidden 属性（foundation の [hidden]）、選択中のボタンは [aria-pressed='true'] で装飾する。
-@use '../../foundation/variables' as *;
 @use '../../foundation/mixins' as *;
 
 .p-works {
@@ -42,7 +41,7 @@
   &__filter {
     width: 20%;
     padding-left: 1rem;
-    border-left: 1px solid $color-primary;
+    border-left: 1px solid var(--color-ink);
 
     @include sp {
       width: 100%;
@@ -54,6 +53,7 @@
   &__filter-title {
     @include objective;
 
+    font-weight: 700;
     display: block;
     font-size: 2rem;
     margin-bottom: 1rem;
@@ -75,7 +75,7 @@
     }
 
     &[aria-pressed='true'] {
-      background-color: $color-primary;
+      background-color: var(--color-ink);
       color: white;
     }
   }

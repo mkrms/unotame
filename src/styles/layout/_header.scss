@@ -1,55 +1,161 @@
-@use '../foundation/variables' as *;
+// ヘッダー（layout.md「P2 刷新での変更」）。上に固定し背景を塗る。SP は Menu ボタンで開くメニュー。
 @use '../foundation/mixins' as *;
 
 .l-header {
-  width: 100%;
-  height: 8rem;
-  position: fixed;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 10rem;
-  z-index: 99;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
 
-  @include sp {
-    padding: 0 0.5rem;
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    max-width: var(--container);
+    min-height: var(--header-height);
+    margin: 0 auto;
+    padding: 1.6rem var(--gutter);
   }
 
   &__logo {
-    &-img {
-      height: 8rem;
-      width: 100%;
-      object-fit: cover;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  &__logo-img {
+    display: block;
+    width: 13.6rem;
+    height: auto;
+  }
+
+  &__logo-reading {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  &__menu-button {
+    @include objective;
+
+    display: none;
+    align-items: center;
+    min-height: 4.4rem;
+    padding: 0 1.8rem;
+    border-radius: 999px;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1.4rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  &__nav-list {
+    display: flex;
+    align-items: center;
+    gap: 3.2rem;
+  }
+
+  &__nav-link {
+    @include objective;
+
+    font-size: 1.5rem;
+    font-weight: 500;
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s;
+
+    @include hover {
+      background-size: 100% 1px;
+    }
+
+    &[aria-current] {
+      background: none;
+      box-shadow: inset 0 -2px 0 var(--color-accent);
+    }
+
+    &--contact {
+      display: inline-flex;
+      align-items: center;
+      min-height: 4.4rem;
+      padding: 0 2.2rem;
+      border-radius: 999px;
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--color-ink);
+      transition:
+        background-color 0.25s,
+        color 0.25s,
+        box-shadow 0.25s;
+
+      @include hover {
+        background-color: var(--color-accent);
+        color: var(--color-on-accent);
+        box-shadow: none;
+      }
+
+      &[aria-current] {
+        background-color: var(--color-ink);
+        color: var(--color-paper);
+        box-shadow: none;
+      }
     }
   }
 
-  &__nav {
-    &__list {
-      display: flex;
-      gap: 2rem;
+  @include sp {
+    // JS 無効ではボタンを出さずナビを開いたまま出すので、ヘッダーが高くなる。上に残すと本文が隠れるため固定しない（layout.md R-2）
+    :root:not(.js) & {
+      position: static;
+    }
 
-      @include sp {
-        display: none;
+    // JS が動くとボタンの hidden が外れる
+    &__menu-button:not([hidden]) {
+      display: inline-flex;
+    }
+
+    &__nav {
+      flex-basis: 100%;
+    }
+
+    // <html class="js">（BaseLayout の head で付ける）のときは最初から閉じて描画し、開閉時のずれを防ぐ
+    :root.js &__nav:not(.is-open) {
+      display: none;
+    }
+
+    &__nav-list {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.8rem 0 1.6rem;
+    }
+
+    &__nav-link,
+    &__nav-link--contact {
+      min-height: auto;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: none;
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1.3;
+
+      // 大きい文字（40px の太字）なので、差し色の文字でもコントラスト 3:1 以上の基準を満たす（design-policy）
+      &[aria-current] {
+        background: none;
+        box-shadow: none;
+        color: var(--color-accent);
       }
+    }
 
-      &__item {
-        display: flex;
-        align-items: center;
-        transition: all 0.5s;
-
-        &::before {
-          display: inline-block;
-          content: '';
-          width: 2rem;
-          height: 2rem;
-          background-color: $color-primary;
-          border-radius: 999rem;
-          margin-right: 1rem;
-        }
-
-        &:hover {
-          transform: scale(105%);
-        }
+    // 幅の狭い PC ウィンドウ（マウスあり）で、Contact のホバーが大きな文字の塗りの四角にならないようにする
+    &__nav-link--contact {
+      @include hover {
+        background-color: transparent;
+        color: inherit;
       }
     }
   }

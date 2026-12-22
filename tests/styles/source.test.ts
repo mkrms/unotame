@@ -70,15 +70,19 @@ describe('src/styles', () => {
   });
 });
 
+describe('removed files (P2 renewal, D-015)', () => {
+  it('has no loader partial in src/styles', () => {
+    expect(Object.keys(scssFiles).filter((path) => fileName(path) === '_loader.scss')).toEqual([]);
+  });
+});
+
 describe('.astro files', () => {
-  it('have no <style> except the noscript one in BaseLayout', () => {
+  // P2 刷新でローダーを廃止し、例外だった BaseLayout の <noscript> の <style is:inline> も無くなった（D-015）
+  it('have no <style> at all', () => {
     const occurrences = Object.entries(astroFiles).flatMap(([path, source]) =>
       [...source.matchAll(/<style\b[^>]*>/g)].map((match) => `${path}: ${match[0]}`),
     );
-    expect(occurrences).toEqual(['../../src/layouts/BaseLayout.astro: <style is:inline>']);
-    expect(astroFiles['../../src/layouts/BaseLayout.astro']).toMatch(
-      /<noscript>[\s\S]*<style is:inline>[\s\S]*<\/style>[\s\S]*<\/noscript>/,
-    );
+    expect(occurrences).toEqual([]);
   });
 });
 

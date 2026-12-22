@@ -1,7 +1,6 @@
 // 実績カード 1 枚分（トップ・一覧・詳細の Latest で共通。style-migration S-3）。
 // legacy の _front-page.scss / _works.scss / _work-detail.scss で重複していたカード部分をまとめた。
 // 並べ方（グリッド・列数・li の幅）は各 Project に残す。
-@use '../../foundation/variables' as *;
 @use '../../foundation/mixins' as *;
 
 .c-work-card {
@@ -53,7 +52,7 @@
 
     @include sp {
       font-size: 1.8rem;
-      color: $color-primary;
+      color: var(--color-ink);
     }
   }
 
@@ -61,7 +60,7 @@
     color: white;
 
     @include sp {
-      color: $color-primary;
+      color: var(--color-ink);
     }
   }
 

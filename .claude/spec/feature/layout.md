@@ -336,3 +336,108 @@ type Props = Record<string, never>;  // props なし
 | L-6 | レイアウトが `<main>` を持つことで、トップの Message 内の `<main>` を `<div>` に変える | **決定（D-012）**: `top-page.md` の承認で確定。セレクタの書き換えは `style-migration.md` の S-9 |
 | L-7 | コンポーネントのディレクトリ名 | **決定（D-012）**: 本書と `top-page.md` の構成（`components/layout/`・`common/`・`top/`・`works/`）で確定 |
 | L-8 | ページ名（`title` props）の値。現行の h1 に合わせるか、ナビの表記（`WORKS`・`CONTACT`）に合わせるか | **決定（D-012）**: 現行の h1 に合わせる（`記事・実績一覧`・`ページが見つかりません`・実績のタイトル。各ページ仕様に記載）。`/contact/` の値は Contact 仕様で決める |
+
+## P2 刷新での変更（ステップ 1。2026-12-22 承認・実装済み）
+
+> 見た目の正本は `spec/design/design-policy.md`（D-014・D-015）とデザインキャンバスのモック。進め方は `.claude/docs/design-renewal-plan.md`。
+> 上の P1 の記述のうち、ここに書いたものを置き換える。書いていないこと（`BaseHead`・`buildPageTitle`・`resolveAriaCurrent`・OGP・`aria-current` の値の規則）は P1 のまま。
+
+### 変更の一覧
+| 対象 | P1 | P2 刷新 |
+|---|---|---|
+| ローダー | トップだけ `Loader.astro` | **廃止**（D-015）。`Loader.astro`・`_loader.scss`・`BaseLayout` の `loader` の引数と `<noscript>` を消す |
+| ナビの表記と順 | `ABOUT` / `WORKS` / `CONTACT` | **`Works` / `About` / `Contact`**（Objective。モックの順。href は P1 のまま `routes.*`） |
+| ヘッダー | 背景が透明、SP ではナビが消える（L-1） | 上に固定し背景を塗る・下に罫線。ロゴの横に読み「ウノテイム」。SP は「Menu」ボタンで開くメニュー |
+| 現在地の表示 | 見た目では示さない（L-5） | `aria-current` が付いた項目に差し色の下線（Contact は黒地のピル） |
+| フッター | 大きな CONTACT の帯 ＋ コピーライト | ロゴ・読み・コピーライトだけ。CONTACT の帯は `<main>` の中の別部品（下記）へ |
+| Contact の帯 | なし | `ContactBand.astro`（`c-contact-band`）を新設。`BaseLayout` が `<main>` の最後に出す |
+
+### BaseLayout の props
+```ts
+type Props = {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** 既定 true。Contact の帯を <main> の最後に出すか。/contact/ と 404 は false */
+  contactBand?: boolean;
+};
+```
+- `loader` を消し、`contactBand` を足す（R-3）。
+
+### ヘッダー
+```html
+<header class="l-header">
+  <div class="l-header__inner">
+    <a class="l-header__logo" href="/">
+      <img class="l-header__logo-img" src="/_astro/…" alt="UNOTAME" width="…" height="…" loading="eager" decoding="async">
+      <span class="l-header__logo-reading">ウノテイム</span>
+    </a>
+    <button class="l-header__menu-button" type="button" aria-expanded="false" aria-controls="global-nav" hidden>Menu</button>
+    <nav class="l-header__nav" id="global-nav" aria-label="メイン">
+      <ul class="l-header__nav-list">
+        <li><a class="l-header__nav-link" href="/works/">Works</a></li>
+        <li><a class="l-header__nav-link" href="/#about">About</a></li>
+        <li><a class="l-header__nav-link l-header__nav-link--contact" href="/contact/">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+```
+- リンクの名前は「UNOTAME ウノテイム」になる（画像の alt ＋ 読みの文字）。
+- ロゴ画像は、今の `logo-landscape.png` の上下左右の余白を切り落とした版を `src/assets/images/logo-landscape-trimmed.png` として用意する（R-4）。
+  表示は幅 136px（SP も同じ）。
+- `position: sticky; top: 0`、背景 `--color-paper`、下に `--color-line` の罫線。`html` の `scroll-padding-top` をヘッダーの高さに合わせる。
+- **SP のメニュー（768px 以下）**（R-2）:
+  - `BaseLayout` の `<head>` のインラインスクリプト 1 行で `<html>` に `js` クラスを付け、CSS で「`js` があり `is-open` の無いナビ」を SP で隠す（最初から閉じた状態で描画し、開閉時のずれを防ぐ。2026-12-22 レビューで追加）。
+  - JS が動くと、ボタンの `hidden` を外す。ボタンで開閉し、`aria-expanded` を切り替える。ラベルは「Menu」⇔「Close」。
+  - 開いたナビは、ヘッダーの下に大きな英字（Objective・40px）で縦に並べる。リンクを押す・Esc キーで閉じる（Esc のときはボタンにフォーカスを戻す）。
+  - **JS が無効のとき**は、ボタンを出さず、ナビをヘッダーの下に開いたまま出す（導線を失わない）。このときヘッダーが高くなるので、SP ではヘッダーを固定しない（`position: static`。2026-12-22 レビューで追加）。
+  - 768px より広くなったら（`matchMedia`）閉じた状態の指定を外す。
+  - script は `Header.astro` の `<script>`（Astro がバンドルするモジュール。数十行の素の TS）。判断の部分は純粋関数にしなくてよい（状態は開/閉の 1 つだけ）。
+- L-1（SP でナビが消える）はこれで解消する。
+
+### フッター
+```html
+<footer class="l-footer">
+  <div class="l-footer__inner">
+    <span class="l-footer__logo"><img … alt="UNOTAME"><span class="l-footer__logo-reading">ウノテイム</span></span>
+    <p class="l-footer__copy">© UNOTAME</p>
+  </div>
+</footer>
+```
+- フッターのロゴはリンクにしない（ヘッダーにあるため）。
+
+### Contact の帯（`src/components/common/ContactBand.astro`）
+```html
+<section class="c-contact-band" aria-labelledby="contact-band-title">
+  <div class="c-contact-band__body">
+    <p class="c-contact-band__label">Contact</p>
+    <h2 class="c-contact-band__title" id="contact-band-title">“アナタ”のお話、<br>聞かせてください。</h2>
+    <div class="c-contact-band__footer">
+      <p class="c-contact-band__lead">お仕事のご相談・お問い合わせはこちらから。</p>
+      <a class="c-contact-band__button" href="/contact/">お問い合わせ<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+```
+- 黒地（`--color-ink`）に明朝の見出し、ボタンは差し色。リンクは `routes.contact()`。
+- `/contact/`（未実装。T-0002）と 404 では出さない（`contactBand={false}`）。
+
+### 受け入れ条件の変更
+- 消す: ローダーに関する項目すべて、「768px 以下ではナビが表示されない」、「ヘッダー・フッターの見た目が現行サイトと同じ」、フッターの CONTACT の `aria-current`。
+- 変える: ナビのリンクの順は `/works/`・`/#about`・`/contact/`、表記は `Works`・`About`・`Contact`。
+- 足す:
+  - [ ] どの HTML にも `.c-loader` とローダーの script が無い。
+  - [ ] `dist/index.html`・`dist/works/index.html`・`dist/works/{slug}/index.html` に `.c-contact-band` がちょうど 1 つあり、そのリンクが `/contact/`。`dist/404.html` には無い。
+  - [ ] ヘッダーのロゴのリンクの中に「ウノテイム」の文字がある。メニューのボタンが `aria-controls="global-nav"`・`aria-expanded="false"`・`hidden` を持つ。
+  - [ ] （ブラウザ）390px で「Menu」を押すとナビが開き `aria-expanded="true"`、リンクか Esc で閉じる。JS 無効の 390px ではナビが最初から見える。
+  - [ ] （ブラウザ。JS 有効）スクロールしてもヘッダーが上に残り、本文が透けない。`/works/` から About に移動したとき、見出しがヘッダーに隠れない。
+  - [ ] （ブラウザ）キーボードで移動したとき、リンクとボタンに差し色のフォーカスの輪が見える。
+
+### 決めたこと（2026-12-22 承認。推奨どおり）
+| ID | 内容 | 推奨 |
+|---|---|---|
+| R-2 | SP メニューの、JS が無効のときの扱い | JS 無効ではナビを開いたまま出す（上記） |
+| R-3 | Contact の帯の置き方 | `BaseLayout` の `contactBand`（既定 true）で出す。各ページに書かなくてよく、ステップ 2・3 の前からフッターの CONTACT の代わりになる |
+| R-4 | ロゴの余白 | 余白を切り落とした画像を 1 枚作る（モックの CSS の切り抜きは使わない）。sharp（Astro の依存に含まれる）で 1 回だけ切り出してコミットする |
+| R-5 | ナビの表記と順 | モックどおり `Works / About / Contact` |

@@ -60,7 +60,7 @@ describe('style.scss', () => {
     for (const selector of [
       '.l-header',
       '.l-footer',
-      '.c-btn-view-more',
+      '.p-not-found',
       '.c-contact-band',
       '.c-work-row',
       '.p-top-hero',
@@ -77,4 +77,15 @@ describe('work detail body (works-detail「P2 刷新での変更」)', () => {
     expect(css).toMatch(/\.p-work-detail__body ol\s*\{[^}]*list-style-type:\s*decimal/);
     expect(css).toMatch(/\.p-work-detail__body ul\s*\{[^}]*list-style-type:\s*disc/);
   });
+});
+
+describe('removed P1 classes (not-found NF-2)', () => {
+  const { css } = compile(styleSource, 'style.scss');
+
+  it.each(['.c-btn-view-more', '.l-container', '.l-page', '.l-single', '.l-section-title'])(
+    'does not output %s',
+    (selector) => {
+      expect(css).not.toContain(selector);
+    },
+  );
 });

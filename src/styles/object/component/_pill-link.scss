@@ -22,3 +22,10 @@
     }
   }
 }
+
+// 黒地のピル（主な行き先。404 の「実績一覧へ」）
+.c-pill-link--solid {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: none;
+}

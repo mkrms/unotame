@@ -136,3 +136,40 @@ ErrorDocument 404 /404.html
 | N-2 | 文言（見出しを `404 Not Found` にするか日本語にするか、本文、ボタンの文言） | **決定（D-012）**: 「データ構造案」の表のとおり（見出しは英字、説明は日本語） |
 | N-3 | Astro 7 の `astro preview` が、存在しない URL に `dist/404.html` を **404 ステータスで**返すか | 実装時に `curl -i` で確認する。違った場合は受け入れ条件のその項目を外し、`dist/` の検査と P3 の本番確認で代える |
 | N-4 | url-design の「現行の振る舞い」表の 404 の記述（「ヘッダー/フッターのみ」）が、空の `404.php` の実際の挙動（真っ白なページ）と合っていない | **対応済み（2026-10-27、D-012）**: url-design の記述を「`legacy/404.php` は 0 バイトで、現行の 404 は空白のページ」に訂正した |
+
+## P2 刷新での変更（ステップ 4。2026-12-22。ユーザーの一任により推奨で進めた）
+
+> 見た目の正本は `spec/design/design-policy.md` とデザインキャンバスのモック（NotFound / NotFound-sp）。
+> `title`・`noindex`・CMS に依存しないこと・ルート相対のリンク・`.htaccess` の扱いは P1 のまま。Contact の帯は出さない（ステップ 1 の `contactBand={false}`）。
+
+### マークアップ
+```html
+<div class="p-not-found l-inner">
+  <p class="p-not-found__code" aria-hidden="true" lang="en">4<span class="p-not-found__zero">0</span>4</p>  <!-- 装飾。真ん中の 0 が差し色 -->
+  <div class="p-not-found__body">
+    <p class="c-eyebrow" lang="en">404 Not Found</p>
+    <h1 class="p-not-found__title">お探しのページは、<wbr>見つかりませんでした。</h1>
+    <p class="p-not-found__text">URL が変わったか、ページが削除された可能性があります。</p>
+    <div class="p-not-found__actions">
+      <a class="c-pill-link c-pill-link--solid" href="/works/">実績一覧へ<span aria-hidden="true">→</span></a>
+      <a class="c-pill-link" href="/">トップページへ</a>
+    </div>
+  </div>
+</div>
+```
+- `h1` の文言は「404 Not Found」から「お探しのページは、見つかりませんでした。」に変わる。「404 Not Found」は直前の英字ラベルとして残す（NF-1）。
+- 「トップページへ」もピル形のボタンにし、リンクと分かる見た目にする（P1 レビューの指摘の解消）。
+- `ViewMoreLink.astro`（`c-btn-view-more`）は使う場所が無くなるので消す。P1 の `l-container`・`l-page`・`l-single`・`l-section-title` も使う場所が無くなるので消す。
+- 新設: `object/project/_not-found.scss`（`p-not-found`）、`c-pill-link--solid`（黒地のピル）。
+
+### 受け入れ条件（P1 の「ビルド成果物」の h1 の条件を置き換える）
+- [ ] `h1` がちょうど 1 つで、テキストが `お探しのページは、見つかりませんでした。`。本文に `404 Not Found` の文字がある。
+- [ ] 大きな「404」は `aria-hidden="true"`。
+- [ ] `main` の中に `/works/`（「実績一覧へ」）と `/`（「トップページへ」）へのピル形のリンクがある。
+- [ ] `c-btn-view-more`・`l-container`・`l-page` がどの HTML・CSS にも無い。
+
+### 決めたこと（2026-12-22。一任により推奨どおり）
+| ID | 内容 | 決定 |
+|---|---|---|
+| NF-1 | `h1` を何にするか | 明朝の「お探しのページは、見つかりませんでした。」（モックどおり。読み上げで内容が分かる）。「404 Not Found」は英字ラベル |
+| NF-2 | 使わなくなった P1 のクラス（`l-container` など）と `ViewMoreLink` | 消す（刷新後はどのページも使わない） |

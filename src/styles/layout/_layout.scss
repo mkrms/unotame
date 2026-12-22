@@ -1,50 +1,5 @@
-@use '../foundation/mixins' as *;
-
-.l-container {
-  width: 65%;
-  margin: 0 auto;
-
-  @include sp {
-    width: 95%;
-  }
-}
-
-.l-section-title {
-  @include mincho;
-
-  font-size: 3.2rem;
-  width: 100%;
-  text-align: center;
-  padding: 3rem 0;
-}
-
-.l-page {
-  &__wrapper {
-    padding: 8rem 0;
-  }
-
-  &-title {
-    font-size: 3.6rem;
-    padding-top: 3rem;
-    padding-bottom: 5rem;
-
-    @include mincho;
-  }
-}
-
-.l-single {
-  &__wrapper {
-    width: 55%;
-    padding: 8rem 0;
-
-    @include sp {
-      width: 95%;
-    }
-  }
-}
-
-// P2 刷新の内側の幅（最大 --container、左右に --gutter）。ヘッダー・フッター・Contact の帯と同じ幅
-// P1 の l-container（幅 65%）は、一覧・詳細を作り替えるステップ 3 まで残す
+// 内側の幅（最大 --container、左右に --gutter）。ヘッダー・フッター・Contact の帯と同じ幅（P2 刷新）。
+// P1 の l-container・l-page・l-single・l-section-title は、刷新ですべてのページが使わなくなったので消した（not-found NF-2）
 .l-inner {
   max-width: var(--container);
   margin-inline: auto;

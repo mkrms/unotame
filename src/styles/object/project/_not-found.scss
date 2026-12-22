@@ -1,0 +1,58 @@
+// 404 ページ（p-not-found。not-found「P2 刷新での変更」）。見た目の正本はモック（NotFound）。
+@use '../../foundation/mixins' as *;
+
+.p-not-found {
+  padding-block: clamp(5.6rem, 9vw, 12.8rem);
+
+  // 大きな 404（装飾。真ん中の 0 が差し色）
+  &__code {
+    @include objective;
+
+    display: flex;
+    align-items: baseline;
+    font-size: clamp(12rem, 22vw, 32rem);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+
+  &__zero {
+    color: var(--color-accent);
+  }
+
+  &__body {
+    max-width: 76rem;
+    margin-top: clamp(3.2rem, 5vw, 6.4rem);
+    padding-top: 2.8rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  &__title {
+    @include mincho;
+
+    margin-top: 1.2rem;
+    font-size: clamp(2.8rem, 4vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    margin-top: 2rem;
+    line-height: 2;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-top: clamp(2.8rem, 4vw, 4rem);
+
+    .c-pill-link {
+      min-height: 5.2rem;
+      padding: 0 2.8rem;
+      font-size: 1.5rem;
+    }
+  }
+}

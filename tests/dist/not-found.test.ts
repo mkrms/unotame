@@ -36,13 +36,25 @@ describe('404 page: output', () => {
 });
 
 describe('404 page: content', () => {
-  it('has exactly one h1 and links to /works/ and /', () => {
+  it('has exactly one h1 (NF-1), the 404 Not Found label and pill links to /works/ and /', () => {
     const h1s = root.querySelectorAll('h1');
     expect(h1s).toHaveLength(1);
-    expect(textOf(h1s[0])).toBe('404 Not Found');
-    const mainLinks = root.querySelectorAll('main a').map((a) => a.getAttribute('href'));
-    expect(mainLinks).toContain(routes.works());
-    expect(mainLinks).toContain(routes.home());
+    expect(textOf(h1s[0])).toBe('お探しのページは、見つかりませんでした。');
+    expect(textOf(root.querySelector('main')!)).toContain('404 Not Found');
+    expect(root.querySelector('.p-not-found__code')?.getAttribute('aria-hidden')).toBe('true');
+    const pills = root
+      .querySelectorAll('main a.c-pill-link')
+      .map((a) => [textOf(a), a.getAttribute('href')]);
+    expect(pills).toEqual([
+      ['実績一覧へ→', routes.works()],
+      ['トップページへ', routes.home()],
+    ]);
+  });
+
+  it('has no P1 classes (view more button, l-container, l-page)', () => {
+    const html = root.toString();
+    for (const name of ['c-btn-view-more', 'l-container', 'l-page'])
+      expect(html).not.toContain(name);
   });
 
   it('has the header navigation and no Contact band (P2 renewal, layout R-3)', () => {

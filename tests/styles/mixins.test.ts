@@ -89,3 +89,23 @@ describe('removed P1 classes (not-found NF-2)', () => {
     },
   );
 });
+
+describe('breadcrumb and fonts (P2 刷新ステップ 3)', () => {
+  const { css } = compile(styleSource, 'style.scss');
+
+  it('draws the breadcrumb separator with empty alternative text (WD-2)', () => {
+    expect(css).toMatch(
+      /\.c-breadcrumb__item \+ \.c-breadcrumb__item::before\s*\{[^}]*content:\s*"\/"\s*\/\s*""/,
+    );
+  });
+
+  it('maps Yu Gothic weights to Medium and Bold and uses the alias before yugothic', () => {
+    expect(css).toMatch(
+      /font-family:\s*["']Yu Gothic Adjusted["'];\s*src:\s*local\(["']Yu Gothic Medium["']\)/,
+    );
+    expect(css).toMatch(
+      /font-family:\s*["']Yu Gothic Adjusted["'];\s*src:\s*local\(["']Yu Gothic Bold["']\)/,
+    );
+    expect(css).toMatch(/--font-sans:[^;]*["']Yu Gothic Adjusted["'],\s*yugothic/);
+  });
+});

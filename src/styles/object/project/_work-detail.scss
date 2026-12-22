@@ -58,19 +58,20 @@
       line-height: 1.5;
     }
 
-    // 見出しの前の差し色の点
+    // 見出しの前の差し色の点。中に <strong>・<a> などが混ざっても崩れないよう、flex にせず点を絶対配置する
     h3 {
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
+      position: relative;
       margin: 3.2rem 0 0.8rem;
+      padding-left: 2.2rem;
       font-size: 1.8rem;
       font-weight: 700;
       line-height: 1.6;
 
       &::before {
         content: '';
-        flex: none;
+        position: absolute;
+        top: calc(0.8em - 0.5rem); // 1 行目の中央（行の高さ 1.6 の半分から点の半分を引く）
+        left: 0;
         width: 1rem;
         height: 1rem;
         border-radius: 999px;
@@ -101,13 +102,34 @@
       list-style-type: decimal;
     }
 
-    li::marker {
+    // 印（装飾）は差し色。ol の数字は順番を伝える文字なので本文の色のまま（差し色は 4.5:1 に届かない）
+    ul > li::marker {
       color: var(--color-accent);
     }
 
     a {
       text-decoration: underline;
       text-underline-offset: 0.2em;
+    }
+
+    // 埋め込み（iframe・video）は幅に合わせる
+    iframe,
+    video {
+      max-width: 100%;
+    }
+
+    // 表とコードは横にはみ出す分だけスクロールさせる
+    table,
+    pre {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    hr {
+      margin: 3.2rem 0;
+      border: 0;
+      border-top: 1px solid var(--color-line);
     }
 
     img {

@@ -244,10 +244,10 @@ src/lib/works-filter.ts                  … 純粋関数
 ### マークアップ
 ```html
 <div class="l-inner">
-  <section class="p-works-head" aria-labelledby="works-heading">
+  <div class="p-works-head">   <!-- h1 だけなので名前つきのリージョンにしない（2026-12-22 レビュー） -->
     <h1 class="p-works-head__title" id="works-heading" lang="en">Works</h1>
     <p class="p-works-head__lead">“アナタ”と、<wbr>カタチにしてきたもの。</p>
-  </section>
+  </div>
   <div class="p-works" data-works-filter-root>
     <div class="p-works__filter" role="group" aria-labelledby="works-filter-heading">
       <h2 class="p-works__filter-title" id="works-filter-heading" lang="en">Category</h2>
@@ -285,6 +285,6 @@ src/lib/works-filter.ts                  … 純粋関数
 | ID | 内容 | 決定 |
 |---|---|---|
 | W-1 | `<title>` を `Works` に変えるか | 変えない（P1 の `記事・実績一覧` のまま。検索結果の表示を変えない） |
-| W-2 | 結果の文を `?category=` で開いたときにも出すか | 出す（画面に見える文なので、表示と一致させる。初期化で書き換える） |
+| W-2 | 結果の文を `?category=` で開いたときにも出すか | 出す（画面に見える文なので、表示と一致させる。初期化で書き換える）。読み込み直後に読み上げられることがあるが、内容が正しいので許容する（2026-12-22 レビュー） |
 | W-3 | 「全て」の表記 | 「すべて」（モックどおり） |
 | W-4 | ボタンの件数の読み上げ | 数字の後ろに読み上げ用の「件」を足す（「Web制作 3件」と読まれる） |

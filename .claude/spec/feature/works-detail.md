@@ -209,7 +209,7 @@ src/components/common/ViewMoreLink.astro    … top-page.md
 | 作品名 | 明朝の `l-page-title` | ゴシックの太字の大きな見出し（`h1`） |
 | サムネイル | 幅いっぱい・影 | **16:9**・角丸（`object-fit: cover`） |
 | 本文 | 1 列 | 2 列（左に英字ラベル「Overview」、右に本文）。SP は 1 列 |
-| 本文のスタイル | 枠で囲った箇条書き、`ol` にも黒丸 | `h2` は下に罫線、`h3` は差し色の点、`ul` の印は差し色、**`ol` は数字**（P1 指摘の解消）、リンクは下線 |
+| 本文のスタイル | 枠で囲った箇条書き、`ol` にも黒丸 | `h2` は下に罫線、`h3` は差し色の点、`ul` の印は差し色、**`ol` は数字**（本文の色。P1 指摘の解消）、リンクは下線、`iframe`・`video` は幅に合わせ、`table`・`pre` は横スクロール |
 | Latest | 明朝の見出し ＋ View More ボタン | 上に罫線、大きな英字の `Latest` と右に「すべての実績を見る →」（`c-pill-link`）。実績 1 件だけのとき（D-6）は、見出しと一覧を出さずにリンクだけ |
 
 ### マークアップ
@@ -242,8 +242,8 @@ src/components/common/ViewMoreLink.astro    … top-page.md
   </section>
 </div>
 ```
-- `WorkDetailHeader.astro` は、カテゴリと作品名（`header`）を出す部品に作り替える。サムネイルはページ側に置く。パンくずは `Breadcrumb.astro`（`common/`。props: `items: { label; href? }[]`）。
-- `ViewMoreLink` は詳細では使わなくなる（404 だけが使う。ステップ 4 で見直す）。
+- `WorkDetailHeader.astro` は、カテゴリと作品名（`header`）を出す部品に作り替える。サムネイルはページ側に置く。パンくずは `Breadcrumb.astro`（`common/`。props: `items: { label; href?; lang? }[]`）。
+- `ViewMoreLink` は詳細では使わなくなる（404 だけが使う。ステップ 4 で見直す）。→ ステップ 4 で削除した（not-found NF-2）。
 
 ### スタイル
 - `object/project/_work-detail.scss` を作り直す（本文は `p-work-detail__body` の中の要素セレクタ。P1 と同じくブロックの中に閉じる）。

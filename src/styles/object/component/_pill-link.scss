@@ -1,3 +1,5 @@
+@use '../../foundation/mixins' as *;
+
 // ピル形のリンク（「すべての実績を見る →」など。design-policy「形と部品」）。ホバーで差し色に塗り替わる
 .c-pill-link {
   display: inline-flex;
@@ -14,16 +16,14 @@
     color 0.25s,
     box-shadow 0.25s;
 
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--color-accent);
-      color: var(--color-on-accent);
-      box-shadow: none;
-    }
+  @include hover {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: none;
   }
 }
 
-// 黒地のピル（主な行き先。404 の「実績一覧へ」）
+// 黒地のピル（主な行き先。404 の「実績一覧へ」）。ホバーは共通の差し色（.c-pill-link:hover が優先される）
 .c-pill-link--solid {
   background-color: var(--color-ink);
   color: var(--color-paper);

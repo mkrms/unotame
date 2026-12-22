@@ -18,7 +18,8 @@ const counts = countWorksByCategory(works);
 
 <BaseLayout title={PAGE_TITLE}>
   <div class="l-inner">
-    <section class="p-works-head" aria-labelledby="works-heading">
+    {/* h1 だけを含むので、名前つきのリージョン（section）にはしない */}
+    <div class="p-works-head">
       <h1 class="p-works-head__title" id="works-heading" lang="en">
         Works
       </h1>
@@ -27,7 +28,7 @@ const counts = countWorksByCategory(works);
         <wbr />
         カタチにしてきたもの。
       </p>
-    </section>
+    </div>
     {works.length > 0 ? (
       <div class="p-works" {...{ [WORKS_FILTER_ROOT_ATTR]: '' }}>
         <WorksFilter categories={categories} counts={counts} total={works.length} />

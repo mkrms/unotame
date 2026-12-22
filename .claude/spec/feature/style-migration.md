@@ -72,10 +72,10 @@ src/styles/
 ├─ layout/
 │  ├─ _header.scss                 … l-header
 │  ├─ _footer.scss                 … l-footer
-│  └─ _layout.scss                 … l-container / l-section-title / l-page / l-single
+│  └─ _layout.scss                 … l-container / l-section-title / l-page / l-single（P2 刷新で l-inner だけに。NF-2）
 └─ object/
    ├─ component/
-   │  ├─ _button.scss              … c-btn-view-more
+   │  ├─ _button.scss              … c-btn-view-more（P2 刷新で削除。NF-2）
    │  ├─ _loader.scss              … c-loader（旧 .loader-bg / .loader）
    │  └─ _work-card.scss           … c-work-card（トップ・一覧・詳細の Latest で共通。S-3）
    ├─ project/

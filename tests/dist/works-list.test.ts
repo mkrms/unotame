@@ -188,3 +188,13 @@ describe('works list: markup', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('works list: button names (W-4)', () => {
+  it('puts the counter word 件 in a visually hidden span after the count', () => {
+    for (const button of filterButtons()) {
+      const hidden = button.querySelectorAll('.c-chip__count .u-visually-hidden');
+      expect(hidden).toHaveLength(1);
+      expect(textOf(hidden[0])).toBe('件');
+    }
+  });
+});

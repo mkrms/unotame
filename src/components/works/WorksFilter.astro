@@ -33,7 +33,7 @@ const { categories, counts, total } = Astro.props;
         data-label={ALL_WORKS_LABEL}
         aria-pressed="true"
       >
-        {ALL_WORKS_LABEL}
+        {ALL_WORKS_LABEL}{' '}
         <span class="c-chip__count">
           {total}
           <span class="u-visually-hidden">件</span>
@@ -49,7 +49,7 @@ const { categories, counts, total } = Astro.props;
           data-label={category.name}
           aria-pressed="false"
         >
-          {category.name}
+          {category.name}{' '}
           <span class="c-chip__count">
             {counts.get(category.slug) ?? 0}
             <span class="u-visually-hidden">件</span>

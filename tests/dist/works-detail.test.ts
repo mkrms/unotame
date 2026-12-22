@@ -195,3 +195,12 @@ describe('works detail: breadcrumb and overview (P2 刷新)', () => {
     });
   });
 });
+
+describe('works detail: breadcrumb separator (WD-2)', () => {
+  it('has no separator character in the DOM (it comes from CSS)', () => {
+    eachPage((root) => {
+      const items = root.querySelectorAll('nav[aria-label="パンくずリスト"] li');
+      for (const item of items) expect(textOf(item)).not.toBe('/');
+    });
+  });
+});

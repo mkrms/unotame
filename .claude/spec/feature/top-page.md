@@ -293,7 +293,7 @@ src/components/top/TopWorks.astro        … props: { works: Work[] }（WorkRow 
 src/components/top/TopAbout.astro        … props: { name; role; about: Profile['about']; socials: SocialLink[] }
 src/components/works/WorkRow.astro       … 実績の行 1 つ分（WorkCard.astro を作り替えて改名。R-3）
 ```
-- `TopKv.astro`・`TopMessage.astro`・`WorkCard.astro` は消す。`ViewMoreLink.astro` は詳細の Latest と 404 でまだ使うので残す（ステップ 3・4 で見直す）。
+- `TopKv.astro`・`TopMessage.astro`・`WorkCard.astro` は消す。`ViewMoreLink.astro` は詳細の Latest と 404 でまだ使うので残す（ステップ 3・4 で見直す）。→ ステップ 4 で削除した（not-found NF-2）。
 
 ### `Profile` 型（作り替え後）
 ```ts

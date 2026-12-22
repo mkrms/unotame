@@ -49,7 +49,6 @@ export function initWorksFilter(root: HTMLElement, deps: FilterControllerDeps): 
     return shown;
   }
 
-  // 1. 初期化: URL の ?category= から決める。アニメーションはしない
   /** 結果の件数の文を書き換える。カテゴリ名はボタンの data-label から読む（ボタンの文字には件数が入るため） */
   function describe(filter: WorksFilter, shownCount: number): void {
     if (!status) return;
@@ -58,6 +57,7 @@ export function initWorksFilter(root: HTMLElement, deps: FilterControllerDeps): 
     status.textContent = describeFilterResult(filter, name, shownCount);
   }
 
+  // 1. 初期化: URL の ?category= から決める。アニメーションはしない
   let current = resolveFilterFromSearch(deps.location.search, knownSlugs);
   const initiallyShown = apply(current);
   // 結果の文は画面にも出すので、?category= で開いたときも表示と一致させる（works-list W-2）

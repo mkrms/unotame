@@ -59,7 +59,7 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 ## 次のアクション
 
 - P1 の残り: お問い合わせ（送信方式を決めて仕様化・実装）。共通レイアウト・スタイル移植・トップ・Works 一覧/詳細・404 は実装済み（PR #5・#6）。
-- P2 デザイン刷新: 方向性を合意し、モックを作成した（D-014・`spec/design/design-policy.md`）。未決事項（Contact の文言・項目、ダークモード、ローダーなど）を詰めてから、刷新の実装計画を立てる。
+- P2 デザイン刷新: 方向性と細部を決め（D-014・D-015）、実装計画（`design-renewal-plan.md`）を作った。ステップ 0（docs を main へ）から順に進める。
 - ユーザー側の宿題が残っている。
   - Adobe Fonts の管理画面で、Web プロジェクト（kit `woq0phd`）が有効で `yu-mincho-pr6n` を含むか、`localhost` と `unotame.com` で配信されるかを確認する（Adobe Fonts の読み込みを実装する前に必要。style-migration S-1）。
   - About の最新の経歴文を渡す（届くまでは現行の文を転記する。top-page T-1）。

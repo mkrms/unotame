@@ -1,16 +1,16 @@
 // トップページ（p-front-page-*）。legacy/assets/css/Object/Project/_front-page.scss から移植。
 // legacy の要素セレクタ（h1・span・main・aside など）は、top-page.md のマークアップに合わせて BEM のクラスに置き換えた（値は変えない）。
 // 実績カード 1 枚分は object/component/_work-card.scss（S-3）。ここには並べ方（グリッド）だけを残す。
-@use '../../foundation/variables' as *;
 @use '../../foundation/mixins' as *;
 
 // kv ----------------
 .p-front-page-kv {
-  padding-top: 8rem;
+  padding-top: 0; // P2 刷新: ヘッダーが sticky になり、fixed のヘッダーを避ける余白が要らなくなった
 
   &__name {
     @include objective;
 
+    font-weight: 700;
     font-size: 8rem;
     line-height: 1.5;
     margin-top: 8rem;
@@ -25,9 +25,11 @@
   // ＝ body の font-size × 1.75（PC 1.6rem → 2.8rem、SP 1.2rem → 2.1rem）で決まっていた。
   // <p> では自分の line-height が行の高さになるので、その値をそのまま指定して legacy と同じ高さにする
   // （line-height: 1 だと 0.8rem 詰まり、継承の 1.75 だと 2rem × 1.75 = 3.5rem で 0.7rem 広がる）
+  // ※ P1 時点の説明。P2 刷新のステップ 1 で body は 1.8・SP 1.6rem に変わった。KV はステップ 2 で作り替える
   &__role {
     @include objective;
 
+    font-weight: 700;
     font-size: 2rem;
     line-height: 2.8rem;
 
@@ -83,6 +85,7 @@
   &__signature {
     @include objective;
 
+    font-weight: 700;
     text-align: right;
     margin-top: 2rem;
     font-size: 2rem;

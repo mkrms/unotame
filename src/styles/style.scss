@@ -3,6 +3,7 @@
 // CSS を出力するパーシャルを @use するのはこのファイルだけにする。
 
 // Foundation
+@use 'foundation/tokens';
 @use 'foundation/fonts';
 @use 'foundation/base';
 
@@ -13,7 +14,7 @@
 
 // Object / Component
 @use 'object/component/button';
-@use 'object/component/loader';
+@use 'object/component/contact-band';
 @use 'object/component/work-card';
 
 // Object / Project

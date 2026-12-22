@@ -15,7 +15,7 @@ const profile = getProfile();
 const works = await getLatestWorks(TOP_WORKS_LIMIT);
 ---
 
-<BaseLayout loader>
+<BaseLayout>
   <TopKv kv={profile.kv} />
   <TopMessage message={profile.message} />
   <TopWorks works={works} />

@@ -2,7 +2,6 @@
 // legacy の要素セレクタ（header の img・span）は works-detail.md のマークアップに合わせてクラスに置き換えた（値は変えない）。
 // 本文（__content__body）はリッチエディタの HTML なので要素セレクタのまま（このブロックの中に閉じる）。
 // 実績カード 1 枚分は object/component/_work-card.scss（S-3）。ここには Latest の並べ方だけを残す。
-@use '../../foundation/variables' as *;
 @use '../../foundation/mixins' as *;
 
 .p-work-detail {
@@ -18,14 +17,14 @@
       h3 {
         font-size: 2rem;
         padding: 0.25rem 0.5rem;
-        border-left: solid 0.5rem $color-primary;
+        border-left: solid 0.5rem var(--color-ink);
         margin: 2rem 0;
       }
 
       ul,
       ol {
         padding: 3rem;
-        border: solid 3px $color-primary;
+        border: solid 3px var(--color-ink);
       }
 
       ul li,

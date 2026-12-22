@@ -1,6 +1,8 @@
 ---
+// ヘッダー（layout.md「P2 刷新での変更」）。SP（768px 以下）は Menu ボタンでナビを開閉する。
+// JS が無効のときはボタンを hidden のまま出さず、ナビを開いたまま見せる（R-2）。
 import { Image } from 'astro:assets';
-import logo from '../../assets/images/logo-landscape.png';
+import logo from '../../assets/images/logo-landscape-trimmed.png';
 import { globalNav } from '../../data/navigation';
 import { resolveAriaCurrent } from '../../lib/navigation';
 import { routes } from '../../lib/routes';
@@ -13,23 +15,46 @@ type Props = {
 const { pathname } = Astro.props;
 ---
 
-<header class="l-header">
-  <a href={routes.home()} class="l-header__logo">
-    <Image class="l-header__logo-img" src={logo} alt="UNOTAME" loading="eager" />
-  </a>
-  <nav class="l-header__nav" aria-label="メイン">
-    <ul class="l-header__nav__list">
-      {globalNav.map((item) => (
-        <li class="l-header__nav__list__item">
-          <a
-            class="l-header__nav__list__item-link"
-            href={item.href}
-            aria-current={resolveAriaCurrent(item.href, pathname)}
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+<header class="l-header" data-header>
+  <div class="l-header__inner">
+    <a href={routes.home()} class="l-header__logo">
+      <Image class="l-header__logo-img" src={logo} alt="UNOTAME" width={272} loading="eager" />
+      <span class="l-header__logo-reading">ウノテイム</span>
+    </a>
+    <button
+      class="l-header__menu-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="global-nav"
+      data-menu-button
+      hidden
+    >
+      Menu
+    </button>
+    <nav class="l-header__nav" id="global-nav" aria-label="メイン" data-menu-nav>
+      <ul class="l-header__nav-list">
+        {globalNav.map((item) => (
+          <li>
+            <a
+              class:list={[
+                'l-header__nav-link',
+                { 'l-header__nav-link--contact': item.key === 'contact' },
+              ]}
+              href={item.href}
+              aria-current={resolveAriaCurrent(item.href, pathname)}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
 </header>
+
+<script>
+  import { initHeaderMenu } from './header-menu';
+
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) initHeaderMenu(header, window.matchMedia('(width <= 768px)'));
+</script>

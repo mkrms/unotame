@@ -45,15 +45,12 @@ describe('404 page: content', () => {
     expect(mainLinks).toContain(routes.home());
   });
 
-  it('has the header navigation and the footer CONTACT', () => {
+  it('has the header navigation and no Contact band (P2 renewal, layout R-3)', () => {
     const navLinks = root.querySelectorAll('header nav a');
     expect(navLinks.map((a) => [textOf(a), a.getAttribute('href')])).toEqual(
       globalNav.map((item) => [item.label, item.href]),
     );
-    const footerLinks = root.querySelectorAll('footer a');
-    expect(
-      footerLinks.some((a) => textOf(a) === 'CONTACT' && a.getAttribute('href') === '/contact/'),
-    ).toBe(true);
+    expect(root.querySelectorAll('.c-contact-band')).toHaveLength(0);
   });
 
   it('uses only root-relative, fragment or https URLs', () => {

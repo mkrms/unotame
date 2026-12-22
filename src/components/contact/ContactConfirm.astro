@@ -1,0 +1,35 @@
+---
+// お問い合わせの確認（contact「確認」）。値は contact-form-controller.ts が textContent で入れる（HTML として解釈しない）。
+// ContactForm.astro の <form> の中に置く（「送信する」は submit ボタン）。
+import { CONTACT_FIELDS, CONTACT_LABELS } from '../../lib/contact/fields';
+---
+
+<div class="p-contact__panel" data-contact-panel="confirm" hidden>
+  <h2 class="u-visually-hidden" id="contact-heading-confirm" tabindex="-1" data-contact-heading>
+    入力内容をご確認ください。
+  </h2>
+  <p class="p-contact__confirm-lead">
+    以下の内容で送信します。よろしければ「送信する」を押してください。
+  </p>
+  <dl class="p-contact__confirm-list">
+    {CONTACT_FIELDS.map((field) => (
+      <div class="p-contact__confirm-row">
+        <dt class="p-contact__confirm-label">{CONTACT_LABELS[field]}</dt>
+        <dd class="p-contact__confirm-value" data-contact-value={field} />
+      </div>
+    ))}
+  </dl>
+  {/* Turnstile のトークンが無いあいだ（最初の取得前・送信の失敗のあと）は「送信する」を押せない。その旨を示す */}
+  <p class="p-contact__token-wait" data-contact-token-wait hidden>
+    送信の準備をしています。しばらく待っても「送信する」を押せないときは、「戻って修正する」から入力の画面に戻ってください。
+  </p>
+  <div class="p-contact__actions">
+    <button class="c-pill-link p-contact__back" type="button" data-contact-back>
+      戻って修正する
+    </button>
+    <button class="p-contact__send" type="submit" data-contact-send>
+      <span data-contact-send-label>送信する</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</div>

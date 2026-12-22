@@ -12,6 +12,10 @@ coverage/
 .env.*
 !.env.example
 
+# お問い合わせのサーバー用の設定ファイル（秘密情報）。例（*.example.php）だけはコミットする
+server/*.php
+!server/*.example.php
+
 # ログ
 npm-debug.log*
 

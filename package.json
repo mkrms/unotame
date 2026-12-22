@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:dist": "vitest run --config vitest.dist.config.ts",
+    "test:php": "php tests/php/run.php",
     "test:watch": "vitest",
     "astro": "astro"
   },

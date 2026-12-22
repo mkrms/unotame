@@ -16,6 +16,7 @@
 | [top-page.md](./top-page.md) | トップページ（P1）：KV / Message / Works 最新 6 件 / About・SNS、`src/data/profile.ts` と `Profile` 型、共通の実績カード `WorkCard`・`ViewMoreLink`、`dist/` の検査方法（`test:dist`）（状態: 承認済み・D-012）。 P2 刷新（2026-12-22）の変更は末尾の「P2 刷新での変更」の節。（`WorkCard` は `WorkRow` に、`ViewMoreLink` は削除） |
 | [works-list.md](./works-list.md) | 実績一覧（P1）：`/works/` の全件表示、カテゴリ絞り込み（`<button>`・`aria-pressed`・素の TS）、`?category=` と `replaceState`、絞り込みの純粋関数、happy-dom による DOM テスト（状態: 承認済み・D-012）。 P2 刷新（2026-12-22）の変更は末尾の「P2 刷新での変更」の節。 |
 | [works-detail.md](./works-detail.md) | 実績詳細（P1）：`/works/{slug}/` の生成、サムネイル・カテゴリ（一覧の絞り込みへのリンク）・本文（`set:html` の範囲と信頼の前提）、自身を除いた Latest 3 件（状態: 承認済み・D-012）。 P2 刷新（2026-12-22）の変更は末尾の「P2 刷新での変更」の節。 |
+| [contact.md](./contact.md) | お問い合わせ：`/contact/`（入力 → 確認 → 完了）、Xserver の PHP（`/api/contact.php`）で通知と自動返信、Turnstile・honeypot・Origin の確認・レート制限、サーバーにだけ置く設定ファイル（状態: 承認済み・D-017） |
 
 ## 記法ルール
 

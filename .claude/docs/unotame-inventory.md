@@ -23,7 +23,7 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 | Works 一覧 | P1 | `/works/` 実績一覧、カテゴリ絞り込み（jQuery なし） | `spec/feature/works-list.md`（承認済み・D-012） |
 | Works 詳細 | P1 | 実績詳細（アイキャッチ・カテゴリ・本文）、Latest 3件 | `spec/feature/works-detail.md`（承認済み・D-012） |
 | URL 設計 | P1 | 現行 `/{category}/{投稿ID}` を見直して新しい URL 体系を決め、旧 URL からの 301 リダイレクト方針を定める | `spec/feature/url-design.md`（承認済み・D-009） |
-| お問い合わせ | P1 | `/contact/`。送信方式を比較検討して決める（下記「お問い合わせ方式の候補」） | 未作成 |
+| お問い合わせ | P1 | `/contact/`。送信は Xserver の PHP・自動返信あり・Turnstile ＋ honeypot（2026-12-22 決定） | `spec/feature/contact.md`（承認済み・D-017） |
 | 404 ページ | P1 | 静的 404 と Xserver 側の ErrorDocument 設定 | `spec/feature/not-found.md`（承認済み・D-012） |
 | デザイン刷新 | P2 | メッセージ軸で全面刷新（白黒＋差し色 Steel・屋号の読み・肩書き）。トップ・Works 一覧・実績詳細・Contact のモック作成済み | `spec/design/design-policy.md`（方向性を合意・D-014） |
 | SEO / OGP | P2 | ページ別 title/description/OGP、sitemap、robots、canonical | 未作成 |

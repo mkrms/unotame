@@ -1,0 +1,32 @@
+---
+// お問い合わせの完了（contact「送信」の成功）。見出しにフォーカスが移る。
+import { routes } from '../../lib/routes';
+---
+
+<div class="p-contact__panel p-contact__done" data-contact-panel="done" hidden>
+  <span class="p-contact__done-icon" aria-hidden="true">
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+    </svg>
+  </span>
+  <h2 class="p-contact__done-title" id="contact-heading-done" tabindex="-1" data-contact-heading>
+    送信しました。
+  </h2>
+  <p class="p-contact__done-text">
+    お問い合わせありがとうございます。
+    <br />
+    内容を確認のうえ、メールでご返信します。
+  </p>
+  <a class="c-pill-link p-contact__done-link" href={routes.home()}>
+    トップへ戻る
+  </a>
+</div>

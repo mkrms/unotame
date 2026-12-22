@@ -1,0 +1,27 @@
+---
+// 送信できないとき（失敗・JS 無効）に出す SNS の案内。リンクは About と同じ（getProfile().socials）。
+import type { SocialLink } from '../../lib/domain/profile';
+
+type Props = {
+  socials: SocialLink[];
+};
+
+const { socials } = Astro.props;
+---
+
+<ul class="p-contact__sns">
+  {socials.map((social) => (
+    <li>
+      <a
+        class="p-contact__sns-link"
+        href={social.url}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${social.label}（新しいタブで開きます）`}
+      >
+        <span lang="en">{social.label}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </li>
+  ))}
+</ul>

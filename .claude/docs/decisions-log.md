@@ -208,3 +208,14 @@
   - Windows の游ゴシックは、太さごとに端末のフォントを割り当てた別名（`Yu Gothic Adjusted`）で指定する（`Yu Gothic Medium` を名前で指定すると太字が効かないため。style-migration）。
 - **背景**: モックどおりに作れば決まる細部で、作業を止めずに進めるため。あとから変える場合も、各仕様の該当の節を直せば済む。
 - **影響**: works-list.md・works-detail.md・not-found.md・style-migration.md の「P2 刷新での変更」に記録した。デザイン刷新（T-0004）の実装はステップ 4 で一通り終わる。
+
+### D-017 お問い合わせ: Xserver の PHP で送信、自動返信あり、Turnstile ＋ honeypot
+- **決定**（2026-12-22、ユーザー回答と承認）:
+  - 送信は Xserver 上の PHP（`/api/contact.php`）。PHPMailer で SMTP 送信（送信元 `noreply@unotame.com`）。通知と自動返信を送る。
+  - 迷惑メール対策は Cloudflare Turnstile ＋ honeypot ＋ Origin の確認 ＋ IP ごとのレート制限（10 分に 3 回）。
+  - 文言・項目・確認画面はデザインキャンバスの Contact モックのまま。モックに無い文言（失敗・文字数超過・送信中）は contact.md のとおり。
+  - 秘密情報（Turnstile の秘密鍵・SMTP のパスワード）とアドレスは、`public_html` の外の設定ファイルに利用者が手動で置く。リポジトリ・CI には入れない。
+  - Xserver で SPF / DKIM を有効にし、PHP を 8.1 以上にする（利用者の作業。本番切替の前まで）。
+- **背景**: 費用ゼロで、問い合わせ内容を第三者に預けず、確認画面・自動返信・デザインを自分で制御できる（contact-options.md の第一案）。自動返信を送るので Bot 対策は必須。
+- **影響**: `spec/feature/contact.md` を承認。本番でしか確かめられない送信・SPF / DKIM・Origin は本番切替（T-0008）のチェックリストに入れる。
+  rsync `--delete` の対象外にするため、設定ファイルとレート制限の一時ファイルは `public_html` の外に置く（hosting-and-deploy に反映する）。

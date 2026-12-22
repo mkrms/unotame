@@ -1,0 +1,214 @@
+---
+// お問い合わせフォームのカード（contact「振る舞い」）。入力 / 確認 / 完了を同じカードの中で切り替える。
+// 挙動は contact-form-controller.ts（素の TS）を <script> で起動する。JS が無効なときはフォームを出さず、
+// noscript の案内だけを見せる（Turnstile も JS が必要なため。C-6）。
+import type { SocialLink } from '../../lib/domain/profile';
+import { CONTACT_KINDS, CONTACT_LABELS, HONEYPOT_FIELD } from '../../lib/contact/fields';
+import ContactConfirm from './ContactConfirm.astro';
+import ContactDone from './ContactDone.astro';
+import ContactSnsLinks from './ContactSnsLinks.astro';
+
+type Props = {
+  /** Turnstile のサイトキー（ビルド時の環境変数。resolveContactConfig） */
+  turnstileSiteKey: string;
+  /** 受け口の URL（既定 /api/contact.php） */
+  endpoint: string;
+  socials: SocialLink[];
+};
+
+const { turnstileSiteKey, endpoint, socials } = Astro.props;
+
+const steps = [
+  { key: 'input', label: '入力' },
+  { key: 'confirm', label: '確認' },
+  { key: 'done', label: '完了' },
+] as const;
+---
+
+<section
+  class="p-contact__card"
+  aria-labelledby="contact-heading-input"
+  data-contact-root
+  data-endpoint={endpoint}
+>
+  <ol class="p-contact__steps" aria-label="手順">
+    {steps.map((step) => (
+      <li
+        class="p-contact__step"
+        data-contact-step={step.key}
+        aria-current={step.key === 'input' ? 'step' : undefined}
+      >
+        <span class="p-contact__step-bar" aria-hidden="true" />
+        {step.label}
+      </li>
+    ))}
+  </ol>
+
+  {/* 入力の誤り・送信の失敗の文。中身を入れ替えて読み上げる。入力に戻らない失敗ではここにフォーカスを移す */}
+  <div class="p-contact__alert" role="alert" tabindex="-1" data-contact-alert hidden>
+    <p data-contact-alert-text></p>
+    <div data-contact-alert-sns hidden>
+      <ContactSnsLinks socials={socials} />
+    </div>
+  </div>
+
+  <noscript>
+    <div class="p-contact__noscript">
+      <p>フォームの送信には JavaScript を有効にしてください。</p>
+      <p>JavaScript を使えない場合は、SNS からご連絡ください。</p>
+      <ContactSnsLinks socials={socials} />
+    </div>
+  </noscript>
+
+  {/* ブラウザ標準の吹き出しは使わない（novalidate）。method="post" は JS の無い送信で URL に内容を載せないため */}
+  <form class="p-contact__form" method="post" novalidate data-contact-form>
+    <div class="p-contact__panel" data-contact-panel="input">
+      <h2 class="u-visually-hidden" id="contact-heading-input" tabindex="-1" data-contact-heading>
+        お問い合わせフォーム
+      </h2>
+
+      <div class="p-contact__field">
+        <label class="p-contact__label" for="contact-name">
+          {CONTACT_LABELS.name}
+          <span class="p-contact__badge p-contact__badge--required">必須</span>
+        </label>
+        <input
+          class="p-contact__input"
+          id="contact-name"
+          type="text"
+          name="name"
+          autocomplete="name"
+          required
+          aria-required="true"
+          data-contact-control="name"
+        />
+        <p class="p-contact__error" id="contact-name-error" data-contact-error="name" hidden></p>
+      </div>
+
+      <div class="p-contact__field">
+        <label class="p-contact__label" for="contact-organization">
+          {CONTACT_LABELS.organization}
+          <span class="p-contact__badge">任意</span>
+        </label>
+        <input
+          class="p-contact__input"
+          id="contact-organization"
+          type="text"
+          name="organization"
+          autocomplete="organization"
+          data-contact-control="organization"
+        />
+        <p
+          class="p-contact__error"
+          id="contact-organization-error"
+          data-contact-error="organization"
+          hidden
+        ></p>
+      </div>
+
+      <div class="p-contact__field">
+        <label class="p-contact__label" for="contact-email">
+          {CONTACT_LABELS.email}
+          <span class="p-contact__badge p-contact__badge--required">必須</span>
+        </label>
+        <input
+          class="p-contact__input"
+          id="contact-email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          inputmode="email"
+          required
+          aria-required="true"
+          data-contact-control="email"
+        />
+        <p class="p-contact__error" id="contact-email-error" data-contact-error="email" hidden></p>
+      </div>
+
+      <fieldset class="p-contact__fieldset" id="contact-kind" data-contact-control="kind">
+        <legend class="p-contact__label p-contact__label--legend">
+          {CONTACT_LABELS.kind}
+          <span class="p-contact__badge">任意</span>
+        </legend>
+        <div class="p-contact__kinds">
+          {CONTACT_KINDS.map((kind) => (
+            <label class="p-contact__kind">
+              <input class="p-contact__kind-input" type="radio" name="kind" value={kind} />
+              {kind}
+            </label>
+          ))}
+        </div>
+        <p class="p-contact__error" id="contact-kind-error" data-contact-error="kind" hidden></p>
+      </fieldset>
+
+      <div class="p-contact__field">
+        <label class="p-contact__label" for="contact-message">
+          {CONTACT_LABELS.message}
+          <span class="p-contact__badge p-contact__badge--required">必須</span>
+        </label>
+        <textarea
+          class="p-contact__input p-contact__textarea"
+          id="contact-message"
+          name="message"
+          rows="8"
+          required
+          aria-required="true"
+          data-contact-control="message"
+        ></textarea>
+        <p
+          class="p-contact__error"
+          id="contact-message-error"
+          data-contact-error="message"
+          hidden
+        ></p>
+      </div>
+
+      {/* honeypot: 人には見えず、操作もできない入力。値があれば Bot とみなす */}
+      <div class="p-contact__honeypot" aria-hidden="true">
+        <label for="contact-website">Website</label>
+        <input
+          id="contact-website"
+          type="text"
+          name={HONEYPOT_FIELD}
+          tabindex="-1"
+          autocomplete="off"
+        />
+      </div>
+
+      {/* Turnstile（必要なときだけ出す）。turnstile.ts が明示的に描画し、ウィジェットがフォームに cf-turnstile-response を入れる */}
+      <div
+        class="p-contact__turnstile"
+        data-sitekey={turnstileSiteKey}
+        data-appearance="interaction-only"
+        data-contact-turnstile
+      ></div>
+
+      <p class="p-contact__note">いただいた内容は、ご返信のためだけに使います。</p>
+      <button class="c-pill-link c-pill-link--solid p-contact__submit" type="submit">
+        入力内容を確認する<span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <ContactConfirm />
+  </form>
+
+  <ContactDone />
+</section>
+
+<script>
+  import { initContactForm } from './contact-form-controller';
+  import { mountTurnstile, type TurnstileHandle } from './turnstile';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-contact-root]')) {
+    const widget = root.querySelector<HTMLElement>('[data-contact-turnstile]');
+    let turnstile: TurnstileHandle | undefined;
+    const controller = initContactForm(root, {
+      fetch: (url, init) => window.fetch(url, init),
+      endpoint: root.dataset.endpoint ?? '',
+      resetTurnstile: () => turnstile?.reset(),
+    });
+    if (controller && widget) {
+      turnstile = mountTurnstile(widget, (token) => controller.setTurnstileToken(token));
+    }
+  }
+</script>

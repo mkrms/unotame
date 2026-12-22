@@ -1,0 +1,220 @@
+{
+  "description": "お問い合わせの入力チェックの共通ケース（contact「入力チェック」）。tests/lib/contact/fields.test.ts（validateContact）と tests/php/run.php（ContactForm::validate）の両方で回し、結果が一致することを確かめる。値は文字列か、文字列と { repeat, times } の配列（つなげて 1 つの文字列にする）。input は base を上書きする。ここには両方で同じ結果になるものだけを置く（サーバーだけが厳しいメールの形式は tests/php/run.php に置く）。",
+  "base": {
+    "name": "山田 太郎",
+    "organization": "",
+    "email": "taro@example.com",
+    "kind": "",
+    "message": "コーポレートサイトのリニューアルを検討しています。"
+  },
+  "cases": [
+    { "name": "valid: required fields only", "input": {}, "errors": {} },
+    {
+      "name": "valid: all fields",
+      "input": {
+        "organization": "株式会社サンプル",
+        "kind": "Web制作",
+        "message": "一行目\n二行目\n<script>alert(1)</script>"
+      },
+      "errors": {}
+    },
+    {
+      "name": "valid: kind システム開発",
+      "input": { "kind": "システム開発" },
+      "errors": {}
+    },
+    { "name": "valid: kind ディレクション", "input": { "kind": "ディレクション" }, "errors": {} },
+    { "name": "valid: kind その他", "input": { "kind": "その他" }, "errors": {} },
+    {
+      "name": "empty: all required fields",
+      "input": { "name": "", "email": "", "message": "" },
+      "errors": {
+        "name": "お名前を入力してください。",
+        "email": "メールアドレスを入力してください。",
+        "message": "お問い合わせ内容を入力してください。"
+      }
+    },
+    {
+      "name": "whitespace only (half-width, full-width, tab, line breaks)",
+      "input": {
+        "name": "  \u3000 ",
+        "email": "\t \u3000",
+        "message": " \n\r\n\u3000\t",
+        "organization": " \u3000 "
+      },
+      "errors": {
+        "name": "お名前を入力してください。",
+        "email": "メールアドレスを入力してください。",
+        "message": "お問い合わせ内容を入力してください。"
+      }
+    },
+    {
+      "name": "trims surrounding spaces and line breaks of one-line fields",
+      "input": {
+        "name": "\u3000山田 太郎 \n",
+        "email": " taro@example.com\r\n",
+        "organization": " 株式会社サンプル\u3000"
+      },
+      "errors": {}
+    },
+    {
+      "name": "name: 50 characters",
+      "input": { "name": [{ "repeat": "あ", "times": 50 }] },
+      "errors": {}
+    },
+    {
+      "name": "name: 50 characters with surrounding spaces",
+      "input": { "name": ["  ", { "repeat": "あ", "times": 50 }, "\u3000"] },
+      "errors": {}
+    },
+    {
+      "name": "name: 51 characters",
+      "input": { "name": [{ "repeat": "あ", "times": 51 }] },
+      "errors": { "name": "お名前は50文字以内で入力してください。" }
+    },
+    {
+      "name": "name: 50 emoji (surrogate pairs count as one)",
+      "input": { "name": [{ "repeat": "😀", "times": 50 }] },
+      "errors": {}
+    },
+    {
+      "name": "name: 51 emoji",
+      "input": { "name": [{ "repeat": "😀", "times": 51 }] },
+      "errors": { "name": "お名前は50文字以内で入力してください。" }
+    },
+    {
+      "name": "name: LF inside",
+      "input": { "name": "山田\n太郎" },
+      "errors": { "name": "お名前に改行は使えません。" }
+    },
+    {
+      "name": "name: CR inside",
+      "input": { "name": "山田\r太郎" },
+      "errors": { "name": "お名前に改行は使えません。" }
+    },
+    {
+      "name": "organization: 100 characters",
+      "input": { "organization": [{ "repeat": "a", "times": 100 }] },
+      "errors": {}
+    },
+    {
+      "name": "organization: 101 characters",
+      "input": { "organization": [{ "repeat": "a", "times": 101 }] },
+      "errors": { "organization": "会社名・屋号は100文字以内で入力してください。" }
+    },
+    {
+      "name": "organization: CRLF inside",
+      "input": { "organization": "株式会社\r\nサンプル" },
+      "errors": { "organization": "会社名・屋号に改行は使えません。" }
+    },
+    {
+      "name": "email: 254 characters",
+      "input": {
+        "email": [
+          { "repeat": "a", "times": 64 },
+          "@",
+          { "repeat": "a", "times": 63 },
+          ".",
+          { "repeat": "b", "times": 63 },
+          ".",
+          { "repeat": "c", "times": 57 },
+          ".com"
+        ]
+      },
+      "errors": {}
+    },
+    {
+      "name": "email: 255 characters",
+      "input": {
+        "email": [
+          { "repeat": "a", "times": 64 },
+          "@",
+          { "repeat": "a", "times": 63 },
+          ".",
+          { "repeat": "b", "times": 63 },
+          ".",
+          { "repeat": "c", "times": 58 },
+          ".com"
+        ]
+      },
+      "errors": { "email": "メールアドレスは254文字以内で入力してください。" }
+    },
+    {
+      "name": "email: no dot in the domain",
+      "input": { "email": "taro@example" },
+      "errors": { "email": "メールアドレスの形式をご確認ください（例: name@example.com）。" }
+    },
+    {
+      "name": "email: no at sign",
+      "input": { "email": "taro.example.com" },
+      "errors": { "email": "メールアドレスの形式をご確認ください（例: name@example.com）。" }
+    },
+    {
+      "name": "email: two at signs",
+      "input": { "email": "taro@@example.com" },
+      "errors": { "email": "メールアドレスの形式をご確認ください（例: name@example.com）。" }
+    },
+    {
+      "name": "email: space inside",
+      "input": { "email": "taro@exa mple.com" },
+      "errors": { "email": "メールアドレスの形式をご確認ください（例: name@example.com）。" }
+    },
+    {
+      "name": "email: header injection with LF",
+      "input": { "email": "taro@example.com\nBcc: victim@example.com" },
+      "errors": { "email": "メールアドレスに改行は使えません。" }
+    },
+    {
+      "name": "email: CR inside",
+      "input": { "email": "taro@example.com\rCc: victim@example.com" },
+      "errors": { "email": "メールアドレスに改行は使えません。" }
+    },
+    {
+      "name": "kind: unknown value",
+      "input": { "kind": "デザイン" },
+      "errors": { "kind": "ご相談の種類を選び直してください。" }
+    },
+    {
+      "name": "kind: different case",
+      "input": { "kind": "web制作" },
+      "errors": { "kind": "ご相談の種類を選び直してください。" }
+    },
+    {
+      "name": "message: 5000 characters",
+      "input": { "message": [{ "repeat": "あ", "times": 5000 }] },
+      "errors": {}
+    },
+    {
+      "name": "message: 5001 characters",
+      "input": { "message": [{ "repeat": "あ", "times": 5001 }] },
+      "errors": { "message": "お問い合わせ内容は5,000文字以内で入力してください。" }
+    },
+    {
+      "name": "message: CRLF counts as one character (5000)",
+      "input": { "message": [{ "repeat": "a\r\n", "times": 2499 }, "bc"] },
+      "errors": {}
+    },
+    {
+      "name": "message: CRLF counts as one character (5001)",
+      "input": { "message": [{ "repeat": "a\r\n", "times": 2500 }, "b"] },
+      "errors": { "message": "お問い合わせ内容は5,000文字以内で入力してください。" }
+    },
+    {
+      "name": "several errors at once",
+      "input": {
+        "name": "",
+        "organization": [{ "repeat": "x", "times": 101 }],
+        "email": "taro@example",
+        "kind": "?",
+        "message": [{ "repeat": "あ", "times": 5001 }]
+      },
+      "errors": {
+        "name": "お名前を入力してください。",
+        "organization": "会社名・屋号は100文字以内で入力してください。",
+        "email": "メールアドレスの形式をご確認ください（例: name@example.com）。",
+        "kind": "ご相談の種類を選び直してください。",
+        "message": "お問い合わせ内容は5,000文字以内で入力してください。"
+      }
+    }
+  ]
+}

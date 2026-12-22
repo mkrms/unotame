@@ -1,0 +1,420 @@
+// お問い合わせ（p-contact。contact「ページ構成」）。見た目の正本はモック（Contact / Contact-sp）。
+// 非表示は hidden 属性（foundation の [hidden]）、手順の現在地は [aria-current='step']、誤りは [aria-invalid='true'] で装飾する。
+@use '../../foundation/mixins' as *;
+
+.p-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4.8rem clamp(3.2rem, 6vw, 9.6rem);
+  align-items: start;
+  padding-block: clamp(5.6rem, 9vw, 12.8rem) clamp(6.4rem, 9vw, 12.8rem);
+
+  @include sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // ---- 左: 見出し・リード・Flow ----
+  &__title {
+    @include mincho;
+
+    margin-top: 1.6rem;
+
+    // 左の列（5fr）に「聞かせてください。」の 9 文字が 1 行で収まる大きさにする
+    font-size: clamp(3.2rem, 3.4vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  &__lead {
+    margin-top: clamp(2.4rem, 3vw, 3.2rem);
+    line-height: 2;
+  }
+
+  &__flow {
+    margin-top: clamp(3.2rem, 4vw, 4.8rem);
+    padding-top: 2.4rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  &__flow-title {
+    margin-bottom: 1.2rem;
+  }
+
+  &__flow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  &__flow-item {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  &__flow-number {
+    @include objective;
+
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  &__flow-text {
+    font-weight: 700;
+  }
+
+  // ---- 右: フォームのカード（section の基本の余白を上書きする） ----
+  &__card {
+    padding: clamp(2.4rem, 4vw, 4.8rem);
+    border-radius: clamp(1.2rem, 1.6vw, 2rem);
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+
+  // 手順（入力 → 確認 → 完了）。現在地までの線を差し色にする
+  &__steps {
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: clamp(2.4rem, 3vw, 3.6rem);
+  }
+
+  &__step {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.8rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--color-muted);
+
+    &[aria-current='step'] {
+      color: var(--color-ink);
+    }
+  }
+
+  &__step-bar {
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+  }
+
+  &__step[aria-current='step'] ~ &__step &__step-bar {
+    background-color: var(--color-line);
+  }
+
+  // 入力の誤り・送信の失敗の文。入力に戻らない失敗ではフォーカスを移す（tabindex="-1"）
+  &__alert {
+    margin-bottom: 2.4rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 1.5px var(--color-error);
+    color: var(--color-error);
+    font-size: 1.4rem;
+    font-weight: 700;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    .p-contact__sns {
+      margin-top: 1.2rem;
+    }
+  }
+
+  &__noscript {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    font-size: 1.5rem;
+  }
+
+  // JS が無効なときはフォームを出さない（noscript の案内だけ。C-6）。<html class="js"> は BaseLayout が付ける
+  :root:not(.js) &__form,
+  :root:not(.js) &__steps {
+    display: none;
+  }
+
+  &__sns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2rem;
+  }
+
+  &__sns-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 4.4rem;
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+
+  // ---- 入力 ----
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  &__fieldset {
+    min-width: 0;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  // legend（ご相談の種類）の下の余白
+  &__label--legend {
+    margin-bottom: 0.8rem;
+  }
+
+  &__badge {
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-muted);
+    font-size: 1.1rem;
+    line-height: 2rem;
+
+    &--required {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      box-shadow: none;
+    }
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    min-height: 5.2rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 1rem;
+    background-color: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    font-size: 1.6rem;
+    line-height: 1.7;
+
+    &:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &[aria-invalid='true'] {
+      box-shadow: inset 0 0 0 1.5px var(--color-error);
+    }
+  }
+
+  &__textarea {
+    resize: vertical;
+  }
+
+  &__error {
+    font-size: 1.3rem;
+    color: var(--color-error);
+  }
+
+  &__fieldset &__error {
+    margin-top: 0.8rem;
+  }
+
+  // ご相談の種類（ピル形のラジオボタン）
+  &__kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  &__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 4.4rem;
+    padding: 0 1.8rem 0 1.4rem;
+    border-radius: 999px;
+    background-color: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+
+    @include hover {
+      box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    }
+
+    &:has(input:checked) {
+      box-shadow: inset 0 0 0 1.5px var(--color-accent);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  // destyle が消したラジオボタンの見た目を戻す
+  &__kind-input {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin: 0;
+    appearance: auto;
+    accent-color: var(--color-accent);
+
+    &:focus-visible {
+      outline: none; // 輪はラベル（ピル）の側に出す
+    }
+  }
+
+  // honeypot（画面外。人には見えず、Tab でも届かない）
+  &__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  &__note {
+    font-size: 1.3rem;
+    color: var(--color-muted);
+  }
+
+  // Turnstile のトークンを待っているあいだの文（確認の画面）
+  &__token-wait {
+    font-size: 1.3rem;
+    color: var(--color-muted);
+  }
+
+  // 「入力内容を確認する」
+  &__submit {
+    align-self: flex-start;
+    gap: 1.6rem;
+    min-height: 5.6rem;
+    padding: 0 3.2rem;
+    font-size: 1.6rem;
+  }
+
+  // ---- 確認 ----
+  &__confirm-lead {
+    font-size: 1.5rem;
+  }
+
+  &__confirm-list {
+    border-top: 1px solid var(--color-line);
+  }
+
+  &__confirm-row {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.6rem;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--color-line);
+
+    @include sp {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+
+  &__confirm-label {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+
+  &__confirm-value {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+  }
+
+  &__back {
+    justify-content: center;
+    min-height: 5.6rem;
+    padding: 0 2.8rem;
+    font-size: 1.5rem;
+  }
+
+  // 「送信する」（差し色の地）
+  &__send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    min-height: 5.6rem;
+    padding: 0 3.2rem;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 1.6rem;
+    font-weight: 700;
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  &__back:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  // ---- 完了 ----
+  &__done {
+    align-items: flex-start;
+    gap: 2rem;
+    padding-block: clamp(0.8rem, 2vw, 2.4rem);
+  }
+
+  &__done-icon {
+    display: grid;
+    place-items: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  // h2 の基本スタイル（SP 2.8rem）より、クラスの指定が優先される
+  &__done-title {
+    @include mincho;
+
+    font-size: clamp(2.6rem, 3vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  &__done-text {
+    line-height: 2;
+  }
+
+  &__done-link {
+    min-height: 4.8rem;
+    padding: 0 2.4rem;
+    font-size: 1.5rem;
+  }
+}

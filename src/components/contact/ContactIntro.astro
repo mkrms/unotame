@@ -1,0 +1,35 @@
+---
+// お問い合わせの左（SP では上）。英字ラベル・明朝の見出し・リード・Flow（contact「ページ構成」）。
+const flow = ['フォームから送信', '内容を確認して、メールでご返信', 'お打ち合わせ・お見積り'];
+---
+
+<div class="p-contact__intro">
+  <p class="c-eyebrow" lang="en">
+    Contact
+  </p>
+  <h1 class="p-contact__title">
+    “アナタ”のお話、
+    <wbr />
+    聞かせてください。
+  </h1>
+  <p class="p-contact__lead">
+    お仕事のご相談・お見積り・ちょっとした質問まで、お気軽にどうぞ。
+    <br />
+    まだカタチになっていないアイデアの段階でも大丈夫です。
+  </p>
+  <div class="p-contact__flow">
+    <p class="c-eyebrow p-contact__flow-title" lang="en">
+      Flow
+    </p>
+    <ol class="p-contact__flow-list">
+      {flow.map((text, index) => (
+        <li class="p-contact__flow-item">
+          <span class="p-contact__flow-number" lang="en">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span class="p-contact__flow-text">{text}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

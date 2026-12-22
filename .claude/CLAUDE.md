@@ -29,7 +29,7 @@
 | フェーズ | 目的 | 概要 |
 |---|---|---|
 | 1 | 現行サイトを Astro で再構築（ローカルで動く） | Astro 基盤、共通レイアウト、トップ / Works 一覧・詳細 / Contact、microCMS 連携、SCSS 移植（jQuery を使わない実装） |
-| 2 | 刷新と品質向上 | デザインの細部刷新、SEO/OGP・パフォーマンス・a11y、WP からのコンテンツ移行、PR 時の CI チェック |
+| 2 | 刷新と品質向上 | デザインの全面刷新（D-014）、SEO/OGP・パフォーマンス・a11y、WP からのコンテンツ移行、PR 時の CI チェック |
 | 3 | 公開と CI/CD | GitHub Actions による Xserver 自動デプロイ、CMS Webhook 連携、本番切替（WP 撤去・URL 互換） |
 
 詳細なスコープは `.claude/docs/unotame-inventory.md`（棚卸）を参照。
@@ -39,8 +39,8 @@
 - **フレームワーク**: Astro（静的出力 `output: 'static'`）。TypeScript を使用。（D-003）
 - **コンテンツ管理**: ヘッドレス CMS（microCMS で確定・D-010）。ビルド時に API から取得して静的生成する。
   API キーはリポジトリに含めず、ローカルは `.env`、CI は GitHub Secrets で渡す。（D-004）
-- **デザイン/スタイル**: 現行デザインを踏襲して刷新。SCSS ＋ FLOCSS 構成を継続し、既存のフォント・ロゴ・
-  画像資産を流用する。jQuery は廃止し、必要な挙動は素の TS / Astro で実装する。（D-005）
+- **デザイン/スタイル**: P1 は現行デザインを移植し、P2 でメッセージ「ただ、“アナタ”のために。」を軸に全面刷新する（白黒＋差し色 Steel。詳細は `spec/design/design-policy.md`・D-014）。SCSS ＋ FLOCSS 構成を継続し、既存のフォント・ロゴ・
+  画像資産を流用する。jQuery は廃止し、必要な挙動は素の TS / Astro で実装する。（D-005・D-014）
 - **デプロイ**: GitHub Actions ＋ SSH/rsync で Xserver へ配信。FTP 手動アップロードは本番切替後に廃止。（D-006）
 - **リポジトリ構成**: ルートを Astro プロジェクトとし、現行 WordPress テーマは `legacy/` へ退避する（配信しない）。（D-007）
 - **事前確認**: ステージングは置かず、`npm run dev` と `npm run build && npm run preview` によるローカル確認で代替する。（D-008）

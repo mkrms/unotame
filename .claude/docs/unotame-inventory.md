@@ -17,7 +17,7 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 |---|---|---|---|
 | プロジェクト基盤 | P1 | 現行 WP テーマを `legacy/` へ退避（D-007）、Astro + TS 初期化、ディレクトリ構成、lint/format、`.env.example`、`.gitignore` | `spec/feature/project-foundation.md`（承認済み・D-011） |
 | 共通レイアウト | P1 | ヘッダー（ロゴ・ナビ ABOUT/WORKS/CONTACT）、フッター（CONTACT 導線・コピーライト）、ローダー | `spec/feature/layout.md`（承認済み・D-012） |
-| スタイル移植 | P1 | destyle + SCSS（FLOCSS）の移植、Objective フォント、画像資産 | `spec/feature/style-migration.md`（承認済み・D-012）、`spec/design/design-policy.md`（枠） |
+| スタイル移植 | P1 | destyle + SCSS（FLOCSS）の移植、Objective フォント、画像資産 | `spec/feature/style-migration.md`（承認済み・D-012）、`spec/design/design-policy.md`（対象ブラウザ） |
 | CMS 連携 | P1 | microCMS スキーマ（works / category）、API クライアント、レスポンス→ドメイン型変換 | `spec/feature/cms-integration.md`（承認済み・D-010） |
 | トップページ | P1 | KV（スキル一覧）、Message、Works 最新6件、About（プロフィール・SNSリンク） | `spec/feature/top-page.md`（承認済み・D-012） |
 | Works 一覧 | P1 | `/works/` 実績一覧、カテゴリ絞り込み（jQuery なし） | `spec/feature/works-list.md`（承認済み・D-012） |
@@ -25,7 +25,7 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 | URL 設計 | P1 | 現行 `/{category}/{投稿ID}` を見直して新しい URL 体系を決め、旧 URL からの 301 リダイレクト方針を定める | `spec/feature/url-design.md`（承認済み・D-009） |
 | お問い合わせ | P1 | `/contact/`。送信方式を比較検討して決める（下記「お問い合わせ方式の候補」） | 未作成 |
 | 404 ページ | P1 | 静的 404 と Xserver 側の ErrorDocument 設定 | `spec/feature/not-found.md`（承認済み・D-012） |
-| デザイン刷新 | P2 | 現行踏襲のうえ細部（余白・タイポ・アニメーション・レスポンシブ）を改善 | `spec/design/design-policy.md`（枠） |
+| デザイン刷新 | P2 | メッセージ軸で全面刷新（白黒＋差し色 Steel・屋号の読み・肩書き）。トップ・Works 一覧・実績詳細・Contact のモック作成済み | `spec/design/design-policy.md`（方向性を合意・D-014） |
 | SEO / OGP | P2 | ページ別 title/description/OGP、sitemap、robots、canonical | 未作成 |
 | パフォーマンス / a11y | P2 | 画像最適化（astro:assets）、Lighthouse 目標、アクセシビリティ | 未作成 |
 | コンテンツ移行 | P2 | WP 投稿・カテゴリ・アイキャッチを microCMS へ移行 | 未作成 |
@@ -58,7 +58,8 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 
 ## 次のアクション
 
-- P1 の実装を始める（共通レイアウト・スタイル移植 → トップ・Works 一覧/詳細・404。各仕様は承認済み・D-012）。
+- P1 の残り: お問い合わせ（送信方式を決めて仕様化・実装）。共通レイアウト・スタイル移植・トップ・Works 一覧/詳細・404 は実装済み（PR #5・#6）。
+- P2 デザイン刷新: 方向性を合意し、モックを作成した（D-014・`spec/design/design-policy.md`）。未決事項（Contact の文言・項目、ダークモード、ローダーなど）を詰めてから、刷新の実装計画を立てる。
 - ユーザー側の宿題が残っている。
   - Adobe Fonts の管理画面で、Web プロジェクト（kit `woq0phd`）が有効で `yu-mincho-pr6n` を含むか、`localhost` と `unotame.com` で配信されるかを確認する（Adobe Fonts の読み込みを実装する前に必要。style-migration S-1）。
   - About の最新の経歴文を渡す（届くまでは現行の文を転記する。top-page T-1）。

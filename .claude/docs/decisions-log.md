@@ -199,3 +199,12 @@
 - **背景**: 作業と確認の量を抑えつつ、メッセージを最初に見せる（D-014）。ダークは、ロゴや実績画像の見え方の確認が増えるわりに、ポートフォリオの目的への効果が小さい。
 - **影響**: layout.md（ローダー・`BaseLayout` の `loader` の引数）、top-page.md、works-list.md、works-detail.md、not-found.md、style-migration.md に、刷新の各ステップで差分を書く。
   `Loader.astro`・`_loader.scss` とローダーのテストはステップ 1 で消す。
+
+### D-016 デザイン刷新ステップ 3・4 の細部（一任）
+- **決定**（2026-12-22。ユーザーから「ある程度終わるまで一気に進めてよい」と一任され、各仕様の推奨どおりに決めた）:
+  - Works 一覧: `h1` は英字の `Works`、`<title>` は `記事・実績一覧` のまま。絞り込みのボタンに件数を添え、結果の文を画面にも出す（`?category=` で開いたときも初期化で書き換える）。「全て」は「すべて」（works-list W-1〜W-4）。
+  - 実績詳細: パンくずリストを足す（構造化データは P2「SEO / OGP」）。Latest は「すべての実績を見る →」のピル（works-detail WD-1〜WD-3）。
+  - 404: `h1` を明朝の「お探しのページは、見つかりませんでした。」にし、「404 Not Found」は英字ラベルに。使わなくなった `ViewMoreLink` と P1 の `l-container` などを消す（not-found NF-1・NF-2）。
+  - Windows の游ゴシックは、太さごとに端末のフォントを割り当てた別名（`Yu Gothic Adjusted`）で指定する（`Yu Gothic Medium` を名前で指定すると太字が効かないため。style-migration）。
+- **背景**: モックどおりに作れば決まる細部で、作業を止めずに進めるため。あとから変える場合も、各仕様の該当の節を直せば済む。
+- **影響**: works-list.md・works-detail.md・not-found.md・style-migration.md の「P2 刷新での変更」に記録した。デザイン刷新（T-0004）の実装はステップ 4 で一通り終わる。

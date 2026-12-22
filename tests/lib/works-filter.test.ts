@@ -2,8 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../src/lib/routes';
 import {
+  ALL_WORKS_LABEL,
   buildFilterUrl,
   CATEGORY_QUERY_KEY,
+  countWorksByCategory,
   describeFilterResult,
   isWorkVisible,
   resolveFilterFromSearch,
@@ -79,5 +81,23 @@ describe('describeFilterResult', () => {
     expect(text).toContain('Web');
     expect(text).toContain('3');
     expect(text).toBe('Web の実績 3 件を表示しています');
+  });
+});
+
+describe('countWorksByCategory (works-list「P2 刷新での変更」)', () => {
+  it('counts the works per category slug', () => {
+    const works = ['web', 'design', 'web'].map((slug) => ({ category: { slug } }));
+    expect([...countWorksByCategory(works)]).toEqual([
+      ['web', 2],
+      ['design', 1],
+    ]);
+  });
+
+  it('returns an empty map for no works', () => {
+    expect(countWorksByCategory([]).size).toBe(0);
+  });
+
+  it('labels "all" as すべて (W-3)', () => {
+    expect(ALL_WORKS_LABEL).toBe('すべて');
   });
 });

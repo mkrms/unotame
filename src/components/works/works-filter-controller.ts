@@ -49,9 +49,19 @@ export function initWorksFilter(root: HTMLElement, deps: FilterControllerDeps): 
     return shown;
   }
 
-  // 1. 初期化: URL の ?category= から決める。アニメーション・読み上げはしない
+  /** 結果の件数の文を書き換える。カテゴリ名はボタンの data-label から読む（ボタンの文字には件数が入るため） */
+  function describe(filter: WorksFilter, shownCount: number): void {
+    if (!status) return;
+    const button = buttons.find((candidate) => toFilter(candidate.dataset.filter) === filter);
+    const name = filter === null ? undefined : button?.dataset.label;
+    status.textContent = describeFilterResult(filter, name, shownCount);
+  }
+
+  // 1. 初期化: URL の ?category= から決める。アニメーションはしない
   let current = resolveFilterFromSearch(deps.location.search, knownSlugs);
-  apply(current);
+  const initiallyShown = apply(current);
+  // 結果の文は画面にも出すので、?category= で開いたときも表示と一致させる（works-list W-2）
+  if (current !== null) describe(current, initiallyShown.length);
   if (current === null && new URLSearchParams(deps.location.search).has(CATEGORY_QUERY_KEY)) {
     // 知らない slug・空の ?category= は URL から取り除き、表示と一致させる（works-list L-3）
     deps.history.replaceState(deps.history.state, '', buildFilterUrl(currentUrl(), null));
@@ -67,10 +77,7 @@ export function initWorksFilter(root: HTMLElement, deps: FilterControllerDeps): 
       const shown = apply(filter);
       // 履歴を増やさない（U-9。pushState は使わない）
       deps.history.replaceState(deps.history.state, '', buildFilterUrl(currentUrl(), filter));
-      if (status) {
-        const name = filter === null ? undefined : button.textContent?.trim();
-        status.textContent = describeFilterResult(filter, name, shown.length);
-      }
+      describe(filter, shown.length);
       if (!deps.prefersReducedMotion()) {
         for (const item of shown) {
           item.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_DURATION_MS });

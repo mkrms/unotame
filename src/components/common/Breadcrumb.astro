@@ -1,0 +1,32 @@
+---
+// パンくずリスト（works-detail「P2 刷新での変更」）。最後の項目は現在のページ（リンクにしない・aria-current="page"）。
+// 区切りの「/」は CSS の ::before で出す（装飾。読み上げない。WD-2）。
+type Item = {
+  label: string;
+  /** 無ければ現在のページ */
+  href?: string;
+  lang?: string;
+};
+
+type Props = {
+  items: Item[];
+};
+
+const { items } = Astro.props;
+---
+
+<nav class="c-breadcrumb" aria-label="パンくずリスト">
+  <ol class="c-breadcrumb__list">
+    {items.map((item) => (
+      <li class="c-breadcrumb__item" aria-current={item.href ? undefined : 'page'}>
+        {item.href ? (
+          <a class="c-breadcrumb__link" href={item.href} lang={item.lang}>
+            {item.label}
+          </a>
+        ) : (
+          <span lang={item.lang}>{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

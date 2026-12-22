@@ -15,10 +15,10 @@ const ITEMS = ['web', 'design', 'web', 'design', 'web'];
 
 function markup(): string {
   const buttons = [
-    `<li><button type="button" class="p-works__filter-button" data-filter="" aria-pressed="true">全て</button></li>`,
+    `<li><button type="button" class="c-chip" data-filter="" data-label="すべて" aria-pressed="true">すべて<span class="c-chip__count">${ITEMS.length}<span class="u-visually-hidden">件</span></span></button></li>`,
     ...CATEGORIES.map(
       ({ slug, name }) =>
-        `<li><button type="button" class="p-works__filter-button" data-filter="${slug}" aria-pressed="false">${name}</button></li>`,
+        `<li><button type="button" class="c-chip" data-filter="${slug}" data-label="${name}" aria-pressed="false">${name}<span class="c-chip__count">${ITEMS.filter((item) => item === slug).length}<span class="u-visually-hidden">件</span></span></button></li>`,
     ),
   ].join('');
   const items = ITEMS.map(
@@ -31,7 +31,7 @@ function markup(): string {
         <h2 id="works-filter-heading">Category</h2>
         <ul class="p-works__filter-list">${buttons}</ul>
       </div>
-      <p class="u-visually-hidden" role="status" data-works-filter-status></p>
+      <p class="p-works__status" role="status" data-works-filter-status>${describeFilterResult(null, undefined, ITEMS.length)}</p>
       <ul class="p-works__list">${items}</ul>
     </div>`;
 }
@@ -97,7 +97,7 @@ describe('initWorksFilter: static HTML', () => {
 });
 
 describe('initWorksFilter: initialization', () => {
-  it('applies ?category=web without replaceState, animation or status', () => {
+  it('applies ?category=web without replaceState or animation, and shows its count in the status (W-2)', () => {
     setup('?category=web');
     for (const item of listItems()) {
       expect(item.hasAttribute('hidden')).toBe(item.dataset.category !== 'web');
@@ -105,7 +105,7 @@ describe('initWorksFilter: initialization', () => {
     expect(pressed()).toEqual(['web']);
     expect(history.replaceState).not.toHaveBeenCalled();
     expect(animate).not.toHaveBeenCalled();
-    expect(status()).toBe('');
+    expect(status()).toBe(describeFilterResult('web', 'Web', 3));
   });
 
   it.each(['?category=unknown', '?category='])(
@@ -116,7 +116,7 @@ describe('initWorksFilter: initialization', () => {
       expect(pressed()).toEqual(['']);
       expect(history.replaceState).toHaveBeenCalledTimes(1);
       expect(history.replaceState).toHaveBeenCalledWith(history.state, '', '/works/');
-      expect(status()).toBe('');
+      expect(status()).toBe(describeFilterResult(null, undefined, ITEMS.length));
     },
   );
 
@@ -141,7 +141,7 @@ describe('initWorksFilter: clicking buttons', () => {
     expect(history.pushState).toHaveBeenCalledTimes(0);
   });
 
-  it('shows all again with "全て" and removes the query', () => {
+  it('shows all again with "すべて" and removes the query', () => {
     setup('');
     buttonOf('design').click();
     buttonOf('').click();
@@ -155,13 +155,13 @@ describe('initWorksFilter: clicking buttons', () => {
     setup('?category=web');
     buttonOf('web').click();
     expect(history.replaceState).not.toHaveBeenCalled();
-    expect(status()).toBe('');
+    expect(status()).toBe(describeFilterResult('web', 'Web', 3));
     setup('');
     buttonOf('').click();
     expect(history.replaceState).not.toHaveBeenCalled();
   });
 
-  it('announces the result with describeFilterResult', () => {
+  it('announces the result with describeFilterResult, using data-label (no count in the name)', () => {
     setup('');
     buttonOf('web').click();
     expect(status()).toBe(describeFilterResult('web', 'Web', 3));

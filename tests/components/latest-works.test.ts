@@ -1,4 +1,4 @@
-// LatestWorks の単体描画（works-detail「Latest・View More」、top-page X-2 の方式）。
+// LatestWorks の単体描画（works-detail「P2 刷新での変更」の Latest、top-page X-2 の方式）。
 // フィクスチャのビルドでは起きない「実績が全部で 1 件だけ（Latest 0 件）」の表示を、Astro のコンテナ API で確かめる。
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parse } from 'node-html-parser';
@@ -23,11 +23,10 @@ async function render(latest: Work[]) {
   return parse(await container.renderToString(LatestWorks, { props: { works: latest } }));
 }
 
-const viewMoreLinks = (root: ReturnType<typeof parse>) =>
-  root.querySelectorAll('a').filter((a) => a.text.trim() === 'View More');
+const allWorksLinks = (root: ReturnType<typeof parse>) => root.querySelectorAll('a.c-pill-link');
 
 describe('LatestWorks (container API)', () => {
-  it('shows only View More without the heading and the list when there is no other work', async () => {
+  it('shows only the link to all works without the heading and the list when there is no other work', async () => {
     const only = works.slice(0, 1);
     const latest = selectLatestWorks(only, { excludeSlug: only[0].slug, limit: 3 });
     expect(latest).toEqual([]);
@@ -36,12 +35,13 @@ describe('LatestWorks (container API)', () => {
     expect(root.querySelectorAll('ul')).toHaveLength(0);
     expect(root.querySelectorAll('[aria-labelledby]')).toHaveLength(0);
     expect(root.text).not.toContain('Latest');
-    const viewMore = viewMoreLinks(root);
-    expect(viewMore).toHaveLength(1);
-    expect(viewMore[0].getAttribute('href')).toBe('/works/');
+    const links = allWorksLinks(root);
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/works/');
+    expect(root.text).not.toContain('View More');
   });
 
-  it('renders the heading, one row (h3) per work and View More', async () => {
+  it('renders the heading, one row (h3) per work and the link to all works', async () => {
     const latest = works.slice(0, 3);
     const root = await render(latest);
     const heading = root.querySelector('#work-latest-heading');
@@ -52,6 +52,6 @@ describe('LatestWorks (container API)', () => {
       latest.map((work) => `/works/${work.slug}/`),
     );
     expect(root.querySelectorAll('ul h3')).toHaveLength(latest.length);
-    expect(viewMoreLinks(root)).toHaveLength(1);
+    expect(allWorksLinks(root)).toHaveLength(1);
   });
 });

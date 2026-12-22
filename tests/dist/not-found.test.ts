@@ -1,12 +1,12 @@
 // 404 ページの受け入れ条件（not-found「受け入れ条件 / ビルド成果物」）を dist/404.html で検査する。
 // .htaccess（ErrorDocument）の項目は url-design の .htaccess 生成の実装後に確認する（今回は対象外）。
 // 「CMS のデータに依存しない」は tests/source/components.test.ts で、404.astro の import をたどって src/lib/cms に届かないことを確かめる。
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { HTMLElement } from 'node-html-parser';
 import { globalNav } from '../../src/data/navigation';
 import { routes } from '../../src/lib/routes';
-import { distPath, loadDistHtml, textOf } from './helpers';
+import { distDir, distPath, loadDistHtml, textOf } from './helpers';
 
 let root: HTMLElement;
 
@@ -36,13 +36,33 @@ describe('404 page: output', () => {
 });
 
 describe('404 page: content', () => {
-  it('has exactly one h1 and links to /works/ and /', () => {
+  it('has exactly one h1 (NF-1), the 404 Not Found label and pill links to /works/ and /', () => {
     const h1s = root.querySelectorAll('h1');
     expect(h1s).toHaveLength(1);
-    expect(textOf(h1s[0])).toBe('404 Not Found');
-    const mainLinks = root.querySelectorAll('main a').map((a) => a.getAttribute('href'));
-    expect(mainLinks).toContain(routes.works());
-    expect(mainLinks).toContain(routes.home());
+    expect(textOf(h1s[0])).toBe('お探しのページは、見つかりませんでした。');
+    expect(textOf(root.querySelector('main')!)).toContain('404 Not Found');
+    expect(root.querySelector('.p-not-found__code')?.getAttribute('aria-hidden')).toBe('true');
+    const pills = root
+      .querySelectorAll('main a.c-pill-link')
+      .map((a) => [textOf(a), a.getAttribute('href')]);
+    expect(pills).toEqual([
+      ['実績一覧へ→', routes.works()],
+      ['トップページへ', routes.home()],
+    ]);
+  });
+
+  it('leaves no P1 classes in any page (NF-2)', () => {
+    const pages = readdirSync(distDir, { recursive: true, encoding: 'utf8' }).filter((path) =>
+      path.endsWith('.html'),
+    );
+    expect(pages.length).toBeGreaterThan(3);
+    const names = ['c-btn-view-more', 'l-container', 'l-page', 'l-single', 'l-section-title'];
+    for (const page of pages) {
+      const html = loadDistHtml(page).toString();
+      for (const name of names) {
+        expect(html, `${page}: ${name}`).not.toMatch(new RegExp(`\\b${name}\\b`));
+      }
+    }
   });
 
   it('has the header navigation and no Contact band (P2 renewal, layout R-3)', () => {

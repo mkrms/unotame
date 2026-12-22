@@ -16,3 +16,17 @@
   src: url('../../assets/fonts/Objective-Black.otf') format('opentype');
   font-weight: 700;
 }
+
+// Windows の游ゴシック。'Yu Gothic Medium' を名前で指定すると太字が効かない（Medium しか無い）ため、
+// 太さごとに端末のフォントを割り当てた別名を作る（本文は Medium、700 以上は Bold）。Mac はヒラギノが先に当たる
+@font-face {
+  font-family: 'Yu Gothic Adjusted';
+  src: local('Yu Gothic Medium'), local('YuGothic-Medium');
+  font-weight: 100 600;
+}
+
+@font-face {
+  font-family: 'Yu Gothic Adjusted';
+  src: local('Yu Gothic Bold'), local('YuGothic-Bold');
+  font-weight: 700 900;
+}

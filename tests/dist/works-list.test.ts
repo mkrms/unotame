@@ -7,7 +7,7 @@ import { createCmsStore } from '../../src/lib/cms';
 import type { CmsConfig } from '../../src/lib/cms/config';
 import { createFixtureSource } from '../../src/lib/cms/fixture-source';
 import type { Category, Work } from '../../src/lib/domain/work';
-import { WORKS_FILTER_ROOT_ATTR } from '../../src/lib/works-filter';
+import { describeFilterResult, WORKS_FILTER_ROOT_ATTR } from '../../src/lib/works-filter';
 import { distPath, FIXTURE_BUILD_HINT, loadDistHtml, loadFixtureContent, textOf } from './helpers';
 
 let root: HTMLElement;
@@ -33,10 +33,14 @@ const listItems = () => root.querySelectorAll('ul.p-works__list > li');
 const filterButtons = () => root.querySelectorAll('button[data-filter]');
 
 describe('works list: heading and cards', () => {
-  it('has exactly one h1 with the page title', () => {
+  it('has exactly one h1 "Works", the lead and the P1 <title> (W-1)', () => {
     const h1s = root.querySelectorAll('h1');
     expect(h1s).toHaveLength(1);
-    expect(textOf(h1s[0])).toBe('記事・実績一覧');
+    expect(textOf(h1s[0])).toBe('Works');
+    expect(textOf(root.querySelector('.p-works-head__lead')!)).toBe(
+      '“アナタ”と、カタチにしてきたもの。',
+    );
+    expect(textOf(root.querySelector('title')!)).toBe('記事・実績一覧 | UNOTAME');
   });
 
   it('lists all works (date desc) with /works/{slug}/ links', () => {
@@ -74,7 +78,7 @@ describe('works list: heading and cards', () => {
 });
 
 describe('works list: filter', () => {
-  it('has "全て" first, then the categories in use in order', () => {
+  it('has "すべて" first, then the categories in use in order, with counts and data-label', () => {
     const buttons = filterButtons();
     expect(buttons).toHaveLength(categoriesInUse.length + 1);
     buttons.forEach((button) => {
@@ -84,14 +88,25 @@ describe('works list: filter', () => {
     const [all, ...rest] = buttons;
     expect(all.getAttribute('data-filter')).toBe('');
     expect(all.getAttribute('aria-pressed')).toBe('true');
-    expect(textOf(all)).toBe('全て');
+    expect(all.getAttribute('data-label')).toBe('すべて');
+    expect(textOf(all.querySelector('.c-chip__count')!).replace(/\s/g, '')).toBe(
+      `${works.length}件`,
+    );
     expect(
       rest.map((button) => [
         button.getAttribute('data-filter'),
         button.getAttribute('aria-pressed'),
-        textOf(button),
+        button.getAttribute('data-label'),
+        textOf(button.querySelector('.c-chip__count')!).replace(/\s/g, ''),
       ]),
-    ).toEqual(categoriesInUse.map((category) => [category.slug, 'false', category.name]));
+    ).toEqual(
+      categoriesInUse.map((category) => [
+        category.slug,
+        'false',
+        category.name,
+        `${works.filter((work) => work.category.slug === category.slug).length}件`,
+      ]),
+    );
   });
 
   it('has no button for a category without works', () => {
@@ -124,10 +139,11 @@ describe('works list: filter', () => {
     expect(listIndex).toBeGreaterThan(filterIndex);
   });
 
-  it('has one empty role="status" element', () => {
+  it('has one visible role="status" element with the initial result (W-2)', () => {
     const statuses = root.querySelectorAll('[role="status"]');
     expect(statuses).toHaveLength(1);
-    expect(textOf(statuses[0])).toBe('');
+    expect(statuses[0].classList.contains('u-visually-hidden')).toBe(false);
+    expect(textOf(statuses[0])).toBe(describeFilterResult(null, undefined, works.length));
   });
 });
 
@@ -170,5 +186,15 @@ describe('works list: markup', () => {
       .flatMap((list) => list.children.filter((child) => child.tagName !== 'LI'))
       .map((child) => child.tagName);
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('works list: button names (W-4)', () => {
+  it('puts the counter word 件 in a visually hidden span after the count', () => {
+    for (const button of filterButtons()) {
+      const hidden = button.querySelectorAll('.c-chip__count .u-visually-hidden');
+      expect(hidden).toHaveLength(1);
+      expect(textOf(hidden[0])).toBe('件');
+    }
   });
 });

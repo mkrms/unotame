@@ -62,7 +62,8 @@ describe('style.scss', () => {
       '.l-footer',
       '.c-btn-view-more',
       '.c-contact-band',
-      '.c-work-card',
+      '.c-work-row',
+      '.p-top-hero',
     ]) {
       expect(css.lastIndexOf(selector), selector).toBeLessThan(utility);
     }

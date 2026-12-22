@@ -1,0 +1,23 @@
+---
+// 名前と肩書きのかたまり（top-page「P2 刷新での変更」c-person）。Hero と About で使う。
+import type { Profile } from '../../lib/domain/profile';
+
+type Props = {
+  name: Profile['name'];
+  role: string;
+  /** About では大きく出す */
+  size?: 'default' | 'large';
+};
+
+const { name, role, size = 'default' } = Astro.props;
+---
+
+<p class:list={['c-person', { 'c-person--large': size === 'large' }]}>
+  <span class="c-person__ja">{name.ja}</span>
+  <span class="c-person__en" lang="en">
+    {name.en}
+  </span>
+  <span class="c-person__role" lang="en">
+    {role}
+  </span>
+</p>

@@ -1,14 +1,13 @@
-// トップページの受け入れ条件（top-page「受け入れ条件」）を dist/index.html で検査する。
+// トップページの受け入れ条件（top-page「P2 刷新での変更」の受け入れ条件）を dist/index.html で検査する。
 // 期待値はフィクスチャを loadContent に通した結果と getProfile() から作る（ハードコードしない）。
-import { statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { HTMLElement } from 'node-html-parser';
 import { cmsImageUrl } from '../../src/lib/cms/image';
 import type { Work } from '../../src/lib/domain/work';
+import { formatYearMonth } from '../../src/lib/format';
 import { getProfile } from '../../src/lib/profile';
 import { routes } from '../../src/lib/routes';
-import { distPath, linesOf, loadDistHtml, loadFixtureContent, textOf } from './helpers';
+import { linesOf, loadDistHtml, loadFixtureContent, textOf } from './helpers';
 
 const profile = getProfile();
 const TOP_WORKS_LIMIT = 6;
@@ -29,40 +28,48 @@ beforeAll(async () => {
   expectedWorks = works.slice(0, TOP_WORKS_LIMIT);
 });
 
-describe('top page: KV / Message', () => {
-  it('has exactly one h1 with kv.name', () => {
+describe('top page: Hero', () => {
+  it('has exactly one h1 with the message (R-5)', () => {
     const h1s = root.querySelectorAll('h1');
     expect(h1s).toHaveLength(1);
-    expect(textOf(h1s[0])).toBe(profile.kv.name);
-    expect(h1s[0].id).toBe('top-kv-heading');
+    expect(textOf(h1s[0]).replace(/\s/g, '')).toBe('ただ、“アナタ”のために。');
+    expect(h1s[0].id).toBe('top-hero-heading');
   });
 
-  it('has the role and the skills in order in the KV section', () => {
-    const kv = section('top-kv-heading');
-    expect(textOf(kv)).toContain(profile.kv.role);
-    expect(kv.querySelectorAll('li').map(textOf)).toEqual(profile.kv.skills);
+  it('has the name, the role and each strength line', () => {
+    const hero = section('top-hero-heading');
+    const text = textOf(hero);
+    expect(text).toContain(profile.name.ja);
+    expect(text).toContain(profile.name.en);
+    expect(text).toContain(profile.role);
+    const strength = hero.querySelector('.p-top-hero__strength');
+    expect(strength && linesOf(strength)).toEqual(profile.strength);
   });
 
-  it('has the heading, the lines (a blank line as two <br>) and the signature', () => {
-    const message = section('top-message-heading');
-    const h3s = message.querySelectorAll('h3');
-    expect(h3s).toHaveLength(1);
-    expect(textOf(h3s[0])).toBe(profile.message.heading);
-
-    const paragraphs = message.querySelectorAll('p');
-    const body = paragraphs.find((p) => p.querySelector('br') !== null);
-    expect(body).toBeDefined();
-    // <br> で区切った結果が lines と一致する＝'' の行の位置で <br> が 2 つ続く
-    expect(linesOf(body!)).toEqual(profile.message.lines);
-    if (profile.message.lines.includes('')) {
-      expect(body!.innerHTML).toMatch(/<br\s*\/?>\s*<br\s*\/?>/);
-    }
-    expect(paragraphs.map(textOf)).toContain(profile.message.signature);
+  it('hides the decorative quote from assistive technology', () => {
+    expect(
+      section('top-hero-heading').querySelector('.p-top-hero__quote')?.getAttribute('aria-hidden'),
+    ).toBe('true');
   });
 
-  it('has only one <main> and no <aside> in the message section', () => {
+  it('has no P1 sections, <aside> or second <main>', () => {
+    expect(root.querySelectorAll('[aria-labelledby="top-kv-heading"]')).toHaveLength(0);
+    expect(root.querySelectorAll('[aria-labelledby="top-message-heading"]')).toHaveLength(0);
+    expect(root.querySelectorAll('aside')).toHaveLength(0);
     expect(root.querySelectorAll('main')).toHaveLength(1);
-    expect(section('top-message-heading').querySelectorAll('aside')).toHaveLength(0);
+  });
+});
+
+describe('top page: For you', () => {
+  it('has 3 items in an <ol> with the lines (h3) and the tags in order', () => {
+    const items = section('top-for-you-heading').querySelectorAll('ol > li');
+    expect(items).toHaveLength(profile.forYou.length);
+    items.forEach((item, index) => {
+      const expected = profile.forYou[index];
+      const h3 = item.querySelector('h3');
+      expect(h3 && linesOf(h3)).toEqual(expected.lines);
+      expect(item.querySelectorAll('ul > li').map(textOf)).toEqual(expected.tags);
+    });
   });
 });
 
@@ -74,21 +81,26 @@ describe('top page: Works', () => {
       expect(work.date <= expectedWorks[index].date).toBe(true);
     });
     const hrefs = section('top-works-heading')
-      .querySelectorAll('ul a')
+      .querySelectorAll('ul.c-work-list a.c-work-row')
       .map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(expectedWorks.map((work) => `/works/${work.slug}/`));
   });
 
-  it('renders the title (h3), the category and the image of each card', () => {
-    const links = section('top-works-heading').querySelectorAll('ul a');
-    expect(links).toHaveLength(expectedWorks.length);
-    links.forEach((link, index) => {
+  it('renders the title (h3), the category, the year-month and the image of each row', () => {
+    const rows = section('top-works-heading').querySelectorAll('a.c-work-row');
+    expect(rows).toHaveLength(expectedWorks.length);
+    rows.forEach((row, index) => {
       const work = expectedWorks[index];
-      const h3 = link.querySelector('h3');
+      const h3 = row.querySelector('h3');
       expect(h3 && textOf(h3)).toBe(work.title);
-      expect(textOf(link)).toContain(work.category.name);
+      expect(textOf(row)).toContain(work.category.name);
 
-      const imgs = link.querySelectorAll('img');
+      const time = row.querySelector('time');
+      const yearMonth = formatYearMonth(work.date);
+      expect(time?.getAttribute('datetime')).toBe(yearMonth.datetime);
+      expect(time && textOf(time)).toBe(yearMonth.label);
+
+      const imgs = row.querySelectorAll('img');
       expect(imgs).toHaveLength(1);
       const img = imgs[0];
       expect(img.getAttribute('alt')).toBe('');
@@ -96,22 +108,21 @@ describe('top page: Works', () => {
       expect(img.getAttribute('height')).toBe(String(work.thumbnail.height));
       expect(img.getAttribute('loading')).toBe('lazy');
       expect(img.getAttribute('src')).toBe(
-        cmsImageUrl(work.thumbnail, { width: 800, format: 'webp' }),
+        cmsImageUrl(work.thumbnail, { width: 400, format: 'webp' }),
       );
     });
   });
 
-  it('has View More to /works/', () => {
-    const viewMore = section('top-works-heading')
-      .querySelectorAll('a')
-      .filter((a) => textOf(a) === 'View More');
-    expect(viewMore).toHaveLength(1);
-    expect(viewMore[0].getAttribute('href')).toBe('/works/');
+  it('has the link to all works next to the heading', () => {
+    const links = section('top-works-heading').querySelectorAll('a.c-pill-link');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/works/');
+    expect(textOf(links[0])).toContain('すべての実績を見る');
   });
 });
 
 describe('top page: About', () => {
-  it('has exactly one id="about" on the ABOUT section, and the header links to /#about', () => {
+  it('has exactly one id="about" on the About section, and the header links to /#about', () => {
     const about = root.querySelectorAll('[id="about"]');
     expect(about).toHaveLength(1);
     expect(about[0].tagName).toBe('SECTION');
@@ -121,23 +132,18 @@ describe('top page: About', () => {
     expect(routes.about()).toBe('/#about');
   });
 
-  it('renders the profile photo through astro:assets, smaller than the original', () => {
-    const photos = section('top-about-heading')
-      .querySelectorAll('img')
-      .filter((img) => img.getAttribute('alt') === profile.about.photo.alt);
-    expect(photos).toHaveLength(1);
-    const src = photos[0].getAttribute('src') ?? '';
-    expect(src).toMatch(/^\/_astro\//);
-    expect(photos[0].getAttribute('width')).toBe('300');
-    expect(photos[0].getAttribute('height')).toBe('300');
-
-    const original = fileURLToPath(new URL('../../src/assets/images/profile.png', import.meta.url));
-    expect(statSync(distPath(src)).size).toBeLessThan(statSync(original).size);
-  });
-
-  it('has each bio line', () => {
-    const text = textOf(section('top-about-heading'));
+  it('has the reading, the origins, the name, the role and each bio line, without images', () => {
+    const about = section('top-about-heading');
+    const text = textOf(about);
+    expect(text).toContain(profile.about.reading);
+    for (const origin of profile.about.origins) {
+      expect(text).toContain(origin.title);
+      expect(text).toContain(origin.text);
+    }
+    expect(text).toContain(profile.name.ja);
+    expect(text).toContain(profile.role);
     for (const line of profile.about.bio) expect(text).toContain(line);
+    expect(about.querySelectorAll('img')).toHaveLength(0);
   });
 
   it('has 5 social links in order, opening in a new tab with noopener and a name', () => {
@@ -149,11 +155,8 @@ describe('top page: About', () => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')?.split(/\s+/)).toContain('noopener');
       expect(link.getAttribute('aria-label')).toContain(social.label);
-      const imgs = link.querySelectorAll('img');
-      expect(imgs).toHaveLength(1);
-      expect(imgs[0].getAttribute('alt')).toBe('');
-      expect(imgs[0].getAttribute('width')).toBe('60');
-      expect(imgs[0].getAttribute('height')).toBe('60');
+      expect(link.getAttribute('aria-label')).toContain('新しいタブで開きます');
+      expect(textOf(link)).toContain(social.label);
     });
   });
 });
@@ -163,5 +166,35 @@ describe('top page: common', () => {
     const ids = root.querySelectorAll('[id]').map((element) => element.id);
     const duplicated = ids.filter((id, index) => ids.indexOf(id) !== index);
     expect(duplicated).toEqual([]);
+  });
+
+  it('puts no Japanese inside lang="en" (text or aria-label)', () => {
+    for (const element of root.querySelectorAll('main [lang="en"]')) {
+      const label = element.getAttribute('aria-label') ?? '';
+      expect(textOf(element) + label, element.toString()).not.toMatch(
+        /[\u3040-\u30ff\u4e00-\u9fff]/,
+      );
+    }
+  });
+
+  it('uses the work rows on the list and the detail pages, and no old card markup anywhere', async () => {
+    const { works } = await loadFixtureContent();
+    const list = loadDistHtml('works/index.html');
+    expect(
+      list.querySelectorAll('ul.c-work-list > li.c-work-list__item > a.c-work-row'),
+    ).toHaveLength(works.length);
+    const detail = loadDistHtml(`works/${works[0].slug}/index.html`);
+    expect(
+      detail.querySelectorAll('ul.c-work-list > li.c-work-list__item > a.c-work-row').length,
+    ).toBeGreaterThan(0);
+    const pages = [
+      'index.html',
+      'works/index.html',
+      '404.html',
+      ...works.map((work) => `works/${work.slug}/index.html`),
+    ];
+    for (const page of pages) {
+      expect(loadDistHtml(page).querySelectorAll('.c-work-card'), page).toHaveLength(0);
+    }
   });
 });

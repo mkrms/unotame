@@ -1,0 +1,20 @@
+// 大きな英字の見出し（Works / About / Latest）と、右に置くリンク（design-policy「書体」）
+@use '../../foundation/mixins' as *;
+
+.c-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: clamp(2.4rem, 4vw, 4.8rem);
+
+  &__title {
+    @include objective;
+
+    font-size: clamp(4.8rem, 9vw, 12.8rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+}

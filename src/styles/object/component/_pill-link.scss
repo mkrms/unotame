@@ -1,0 +1,24 @@
+// ピル形のリンク（「すべての実績を見る →」など。design-policy「形と部品」）。ホバーで差し色に塗り替わる
+.c-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  padding: 0 2.2rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+      box-shadow: none;
+    }
+  }
+}

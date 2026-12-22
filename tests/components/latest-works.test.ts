@@ -41,13 +41,13 @@ describe('LatestWorks (container API)', () => {
     expect(viewMore[0].getAttribute('href')).toBe('/works/');
   });
 
-  it('renders the heading, one card (h3) per work and View More', async () => {
+  it('renders the heading, one row (h3) per work and View More', async () => {
     const latest = works.slice(0, 3);
     const root = await render(latest);
     const heading = root.querySelector('#work-latest-heading');
     expect(heading?.tagName).toBe('H2');
     expect(heading?.text.trim()).toBe('Latest');
-    const cards = root.querySelectorAll('ul > li > a.c-work-card');
+    const cards = root.querySelectorAll('ul > li > a.c-work-row');
     expect(cards.map((a) => a.getAttribute('href'))).toEqual(
       latest.map((work) => `/works/${work.slug}/`),
     );

@@ -225,3 +225,66 @@ src/lib/works-filter.ts                  … 純粋関数
 | L-7 | 結果件数の読み上げ（`role="status"`）と `u-visually-hidden` | **決定（D-012）**: 入れる。`u-visually-hidden` は `style-migration.md` の Utility 層に追加した |
 | L-8 | `style-migration.md` への要件（`li { display: none }`・`.is-show` を移植しない、選択状態を `[aria-pressed="true"]` で装飾、foundation に `[hidden] { display: none !important; }`、PC で絞り込みを右に置くのは CSS） | **決定（D-012）**: `style-migration.md` の「ほかの P1 仕様からの要件」に反映した |
 | L-9 | フェードの長さ（現行 600ms → 300ms） | **決定（D-012）**: P1 は 300ms。P2 刷新で見直し |
+
+## P2 刷新での変更（ステップ 3。2026-12-22。ユーザーの一任により推奨で進めた）
+
+> 見た目の正本は `spec/design/design-policy.md`「Works 一覧」とデザインキャンバスのモック（WorksList / WorksList-sp）。進め方は `.claude/docs/design-renewal-plan.md`。
+> 振る舞い（`?category=` の読み取り・`replaceState`・知らない slug の除去・JS 無効時はボタンを出したまま・`aria-pressed`・`hidden` での非表示・フェード）は P1 のまま。
+> 2026-12-22、ユーザーから「ある程度終わるまで一気に進めてよい」と一任されたため、下の決めること（W-1〜W-4）は推奨どおりで進めた。
+
+### 変更の一覧
+| 対象 | P1 | P2 刷新 |
+|---|---|---|
+| 見出し | 明朝の `記事・実績一覧`（`h1`） | 大きな英字の `Works`（`h1`、`lang="en"`）と、明朝の一文「“アナタ”と、カタチにしてきたもの。」。`<title>` は P1 のまま `記事・実績一覧 \| UNOTAME`（W-1） |
+| 配置 | 絞り込みを右（SP は上）、一覧は 80% | 絞り込みを一覧の上に横並び（上に罫線）。一覧は全幅。左右は `l-inner` |
+| 絞り込みのボタン | 縦に並ぶ四角いボタン ＋ 矢印 | **ピル形**（`c-chip`）。カテゴリごとの**件数**を添える。選択中は黒地 ＋ 差し色の点 |
+| 結果の件数の文 | 読み上げだけ（`u-visually-hidden`） | **画面にも出す**（`p-works__status`）。初めから「すべての実績 N 件を表示しています」を入れておき、`?category=` で開いたときも初期化で書き換える（W-2） |
+| 一覧 | `WorkRow`（ステップ 2 で変更済み） | そのまま |
+
+### マークアップ
+```html
+<div class="l-inner">
+  <section class="p-works-head" aria-labelledby="works-heading">
+    <h1 class="p-works-head__title" id="works-heading" lang="en">Works</h1>
+    <p class="p-works-head__lead">“アナタ”と、<wbr>カタチにしてきたもの。</p>
+  </section>
+  <div class="p-works" data-works-filter-root>
+    <div class="p-works__filter" role="group" aria-labelledby="works-filter-heading">
+      <h2 class="p-works__filter-title" id="works-filter-heading" lang="en">Category</h2>
+      <ul class="p-works__filter-list">
+        <li><button type="button" class="c-chip" data-filter="" data-label="すべて" aria-pressed="true">
+          すべて<span class="c-chip__count">{全件数}<span class="u-visually-hidden">件</span></span></button></li>
+        <li><button type="button" class="c-chip" data-filter="{slug}" data-label="{name}" aria-pressed="false">
+          {name}<span class="c-chip__count">{件数}<span class="u-visually-hidden">件</span></span></button></li>
+      </ul>
+    </div>
+    <p class="p-works__status" role="status" data-works-filter-status>すべての実績 {全件数} 件を表示しています</p>
+    <ul class="p-works__list c-work-list">…（P1 のまま。<li data-category>）</ul>
+  </div>
+</div>
+```
+- 「全て」の表記を **「すべて」** にする（モック・結果の文「すべての実績」に合わせる。W-3）。
+- 件数はビルド時に数える: `countWorksByCategory(works)`（`src/lib/works-filter.ts`、純粋関数。`Map<slug, number>`）。
+- 結果の文に使うカテゴリ名は、ボタンの文字（件数を含む）ではなく `data-label` から読む（`works-filter-controller.ts`）。
+- 選択中の点は `.c-chip[aria-pressed='true']::before`（装飾。状態は `aria-pressed` が伝える）。
+- `c-chip` はピル形のトグルボタンの部品として Component に置く（Contact の「ご相談の種類」でも使う想定）。
+
+### スタイル
+- `object/project/_works.scss` を作り直す（`p-works-head`・`p-works__filter`・`p-works__status`）。P1 の `row-reverse`・80% / 20% の幅・矢印は消す。
+- `object/component/_chip.scss` を新設。
+
+### 受け入れ条件（P1 の「ビルド成果物」「DOM の挙動」に足す・置き換える）
+- [ ] `countWorksByCategory` がカテゴリごとの件数を返す（Vitest）。
+- [ ] `dist/works/index.html` の `h1` が `Works`、明朝の一文がある。`<title>` は `記事・実績一覧 | UNOTAME`。
+- [ ] ボタンが「すべて」＋ `getCategoriesInUse()` の順で、各ボタンの件数がフィクスチャの件数と一致する（「すべて」は全件数）。`data-label` がカテゴリ名。
+- [ ] `role="status"` の要素が画面に見える（`u-visually-hidden` でない）、初めの文が「すべての実績 N 件を表示しています」。
+- [ ] （DOM）ボタンを押すと、結果の文のカテゴリ名に件数が混ざらない。`?category={slug}` で開くと、初期化で結果の文がそのカテゴリの件数になる。
+- [ ] （ブラウザ）PC と SP でモックと大きな違いが無い。
+
+### 決めたこと（2026-12-22。一任により推奨どおり）
+| ID | 内容 | 決定 |
+|---|---|---|
+| W-1 | `<title>` を `Works` に変えるか | 変えない（P1 の `記事・実績一覧` のまま。検索結果の表示を変えない） |
+| W-2 | 結果の文を `?category=` で開いたときにも出すか | 出す（画面に見える文なので、表示と一致させる。初期化で書き換える） |
+| W-3 | 「全て」の表記 | 「すべて」（モックどおり） |
+| W-4 | ボタンの件数の読み上げ | 数字の後ろに読み上げ用の「件」を足す（「Web制作 3件」と読まれる） |

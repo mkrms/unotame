@@ -69,3 +69,12 @@ describe('style.scss', () => {
     }
   });
 });
+
+describe('work detail body (works-detail「P2 刷新での変更」)', () => {
+  const { css } = compile(styleSource, 'style.scss');
+
+  it('numbers ordered lists and uses discs for unordered lists', () => {
+    expect(css).toMatch(/\.p-work-detail__body ol\s*\{[^}]*list-style-type:\s*decimal/);
+    expect(css).toMatch(/\.p-work-detail__body ul\s*\{[^}]*list-style-type:\s*disc/);
+  });
+});

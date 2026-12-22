@@ -23,7 +23,7 @@ function eachPage(check: (root: HTMLElement, work: Work) => void) {
 }
 
 const bodyOf = (root: HTMLElement) => {
-  const bodies = root.querySelectorAll('.p-work-detail__content__body');
+  const bodies = root.querySelectorAll('.p-work-detail__body');
   expect(bodies).toHaveLength(1);
   return bodies[0];
 };
@@ -54,7 +54,7 @@ describe('works detail: pages', () => {
 
   it('renders the header image (w=1600, webp) eagerly with the CMS alt', () => {
     eachPage((root, work) => {
-      const imgs = root.querySelectorAll('.p-work-detail__content__header img');
+      const imgs = root.querySelectorAll('img.p-work-detail__thumbnail');
       expect(imgs).toHaveLength(1);
       const img = imgs[0];
       expect(img.getAttribute('src')).toBe(
@@ -68,11 +68,12 @@ describe('works detail: pages', () => {
     });
   });
 
-  it('shows the category linking to the filtered list', () => {
+  it('shows the category pill before the h1, linking to the filtered list', () => {
     eachPage((root, work) => {
-      const header = root.querySelector('.p-work-detail__content__header')!;
-      expect(textOf(header)).toContain(`カテゴリー：${work.category.name}`);
-      const links = header.querySelectorAll('a');
+      const header = root.querySelector('.p-work-detail__header')!;
+      expect(textOf(root)).not.toContain('カテゴリー：');
+      expect(header.children.map((child) => child.tagName)).toEqual(['A', 'H1']);
+      const links = header.querySelectorAll('a.c-category-pill');
       expect(links).toHaveLength(1);
       expect(textOf(links[0])).toBe(work.category.name);
       expect(links[0].getAttribute('href')).toBe(`/works/?category=${work.category.slug}`);
@@ -117,7 +118,7 @@ describe('works detail: pages', () => {
   });
 });
 
-describe('works detail: Latest and View More', () => {
+describe('works detail: Latest', () => {
   it('lists the latest works excluding itself, in order', () => {
     eachPage((root, work) => {
       const expected = selectLatestWorks(works, { excludeSlug: work.slug, limit: 3 });
@@ -150,13 +151,12 @@ describe('works detail: Latest and View More', () => {
     });
   });
 
-  it('has View More to /works/', () => {
+  it('has the link to all works next to the heading, and no View More', () => {
     eachPage((root) => {
-      const viewMore = latestOf(root)
-        .querySelectorAll('a')
-        .filter((a) => textOf(a) === 'View More');
-      expect(viewMore).toHaveLength(1);
-      expect(viewMore[0].getAttribute('href')).toBe('/works/');
+      const links = latestOf(root).querySelectorAll('.c-section-head a.c-pill-link');
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/works/');
+      expect(textOf(root)).not.toContain('View More');
     });
   });
 });
@@ -167,6 +167,31 @@ describe('works detail: common', () => {
       const ids = root.querySelectorAll('[id]').map((element) => element.id);
       const duplicated = ids.filter((id, index) => ids.indexOf(id) !== index);
       expect(duplicated).toEqual([]);
+    });
+  });
+});
+
+describe('works detail: breadcrumb and overview (P2 刷新)', () => {
+  it('has the breadcrumb Top / Works / title with aria-current on the last item', () => {
+    eachPage((root, work) => {
+      const navs = root.querySelectorAll('nav[aria-label="パンくずリスト"]');
+      expect(navs).toHaveLength(1);
+      const items = navs[0].querySelectorAll('ol > li');
+      expect(items.map(textOf)).toEqual(['Top', 'Works', work.title]);
+      expect(items.map((item) => item.querySelector('a')?.getAttribute('href') ?? null)).toEqual([
+        '/',
+        '/works/',
+        null,
+      ]);
+      expect(items[2].getAttribute('aria-current')).toBe('page');
+    });
+  });
+
+  it('labels the body with Overview', () => {
+    eachPage((root) => {
+      const content = root.querySelector('.p-work-detail__content')!;
+      expect(textOf(content.querySelector('.c-eyebrow')!)).toBe('Overview');
+      expect(content.querySelectorAll('.p-work-detail__body')).toHaveLength(1);
     });
   });
 });

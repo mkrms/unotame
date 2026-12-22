@@ -1,8 +1,8 @@
 ---
 // トップの Works（最新 6 件）。top-page「P2 刷新での変更」。取得は index.astro で行い、ここはドメイン型だけを受け取る。
 import type { Work } from '../../lib/domain/work';
-import { routes } from '../../lib/routes';
 import WorkRow from '../works/WorkRow.astro';
+import AllWorksLink from '../common/AllWorksLink.astro';
 import { EMPTY_WORKS_MESSAGE } from '../../data/site';
 
 type Props = {
@@ -17,9 +17,7 @@ const { works } = Astro.props;
     <h2 class="c-section-head__title" id="top-works-heading" lang="en">
       Works
     </h2>
-    <a class="c-pill-link" href={routes.works()}>
-      すべての実績を見る<span aria-hidden="true">→</span>
-    </a>
+    <AllWorksLink />
   </div>
   {works.length > 0 ? (
     <ul class="c-work-list">

@@ -10,8 +10,8 @@
   --color-on-accent: #fff;
   --color-error: #b3261e;
   --font-sans:
-    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', yugothic, 'Yu Gothic Medium', 'Yu Gothic',
-    'Noto Sans JP', sans-serif; // Windows の游ゴシックは Medium を先に（Regular は細く薄く見えるため）
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Adjusted', yugothic, 'Yu Gothic',
+    'Noto Sans JP', sans-serif; // Windows の游ゴシックは太さごとに割り当てた別名（foundation/_fonts）。Regular は細く薄く見えるため
 
   --font-en: objective, 'Helvetica Neue', arial, sans-serif;
   --font-mincho: 'yu-mincho-pr6n', 'Yu Mincho', 'Hiragino Mincho ProN', serif;

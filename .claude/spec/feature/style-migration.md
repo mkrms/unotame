@@ -336,7 +336,7 @@ $breakpoint-sp: 768px;
   --color-accent: #50739f;
   --color-on-accent: #fff;
   --color-error: #b3261e;
-  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', yugothic, 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', sans-serif; // Windows は Medium を先に
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Adjusted', yugothic, 'Yu Gothic', 'Noto Sans JP', sans-serif; // Windows の游ゴシックは太さごとに割り当てた別名（本文 Medium・700 以上 Bold。_fonts.scss。2026-12-22 ステップ 3 で変更）
   --font-en: objective, 'Helvetica Neue', arial, sans-serif;
   --font-mincho: 'yu-mincho-pr6n', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
   --container: 128rem;                      // 文字の幅の上限 1280px

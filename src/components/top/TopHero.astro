@@ -1,0 +1,32 @@
+---
+// トップの Hero（top-page「P2 刷新での変更」）。h1 はサイトの軸のメッセージ（R-5）。
+import type { Profile } from '../../lib/domain/profile';
+import Person from '../common/Person.astro';
+import Lines from '../common/Lines.astro';
+
+type Props = {
+  name: Profile['name'];
+  role: string;
+  strength: string[];
+};
+
+const { name, role, strength } = Astro.props;
+---
+
+<section class="p-top-hero l-inner" aria-labelledby="top-hero-heading">
+  <span class="p-top-hero__quote" aria-hidden="true">
+    “
+  </span>
+  <h1 class="p-top-hero__title" id="top-hero-heading">
+    ただ、
+    <br />
+    <span class="p-top-hero__mark">“アナタ”</span>の<br />
+    ために。
+  </h1>
+  <div class="p-top-hero__footer">
+    <Person name={name} role={role} />
+    <p class="p-top-hero__strength">
+      <Lines lines={strength} />
+    </p>
+  </div>
+</section>

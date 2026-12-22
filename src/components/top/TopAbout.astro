@@ -1,59 +1,61 @@
 ---
-// トップの About（プロフィール・SNS）。top-page「About」。id="about" はヘッダーの About（/#about）の着地点。
-import { Image } from 'astro:assets';
+// トップの About（top-page「P2 刷新での変更」）。id="about" はヘッダーの About（/#about）の着地点。
+// 屋号の読みと由来・名前と肩書き・経歴・SNS の行リスト（写真とアイコンは載せない。R-1）。
 import type { Profile, SocialLink } from '../../lib/domain/profile';
+import Person from '../common/Person.astro';
+import Lines from '../common/Lines.astro';
 
 type Props = {
+  name: Profile['name'];
+  role: string;
   about: Profile['about'];
   socials: SocialLink[];
 };
 
-const { about, socials } = Astro.props;
+const { name, role, about, socials } = Astro.props;
 ---
 
-<section id="about" class="p-front-page-about l-container" aria-labelledby="top-about-heading">
-  <h2 id="top-about-heading" class="l-section-title">
-    ABOUT
-  </h2>
-  <div class="p-front-page-about__card">
-    {/* 表示は 15rem（150px）角。2 倍密度で 300px に縮小する */}
-    <Image
-      class="p-front-page-about__photo"
-      src={about.photo.src}
-      width={300}
-      height={300}
-      alt={about.photo.alt}
-    />
-    <div class="p-front-page-about__profile">
-      <h3 class="p-front-page-about__name">{about.nameJa}</h3>
-      <p class="p-front-page-about__name-en">{about.nameEn}</p>
-      <p class="p-front-page-about__bio">
-        {about.bio.map((line, index) => (
-          <>
-            {index > 0 && <br />}
-            {line}
-          </>
-        ))}
-      </p>
+<section id="about" class="p-top-about l-inner" aria-labelledby="top-about-heading">
+  <div class="p-top-about__side">
+    <div class="c-section-head">
+      <h2 class="c-section-head__title" id="top-about-heading" lang="en">
+        About
+      </h2>
     </div>
-    <ul class="p-front-page-about__logos">
+    <div class="p-top-about__brand">
+      <p class="p-top-about__brand-name">
+        <span class="p-top-about__brand-en" lang="en">
+          UNOTAME
+        </span>
+        <span class="p-top-about__brand-reading">［{about.reading}］</span>
+      </p>
+      <ol class="p-top-about__origins">
+        {about.origins.map((origin) => (
+          <li class="p-top-about__origin">
+            <span class="p-top-about__origin-title">{origin.title}</span>
+            <span class="p-top-about__origin-text">{origin.text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <div class="p-top-about__main">
+    <Person name={name} role={role} size="large" />
+    <p class="p-top-about__bio">
+      <Lines lines={about.bio} />
+    </p>
+    <ul class="p-top-about__links">
       {socials.map((social) => (
-        <li class="p-front-page-about__logo">
+        <li class="p-top-about__link-item">
           <a
-            class="p-front-page-about__logo-link"
+            class="p-top-about__link"
             href={social.url}
             target="_blank"
             rel="noopener"
             aria-label={`${social.label}（新しいタブで開きます）`}
           >
-            {/* 名前はリンクの aria-label で付けるので、画像は alt 空。表示 3rem（30px）→ 2 倍密度 */}
-            <Image
-              class="p-front-page-about__logo-img"
-              src={social.icon}
-              width={60}
-              height={60}
-              alt=""
-            />
+            <span lang="en">{social.label}</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </li>
       ))}

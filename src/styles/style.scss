@@ -15,10 +15,15 @@
 // Object / Component
 @use 'object/component/button';
 @use 'object/component/contact-band';
-@use 'object/component/work-card';
+@use 'object/component/eyebrow';
+@use 'object/component/section-head';
+@use 'object/component/pill-link';
+@use 'object/component/tag';
+@use 'object/component/person';
+@use 'object/component/work-row';
 
 // Object / Project
-@use 'object/project/front-page';
+@use 'object/project/top';
 @use 'object/project/works';
 @use 'object/project/work-detail';
 

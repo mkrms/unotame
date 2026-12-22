@@ -1,9 +1,9 @@
 ---
-// トップページ（top-page）。データの取得はここだけで行い、各セクションにはドメイン型の値を渡す。
-// 人物情報はリポジトリ内データ（getProfile）、実績は CMS（getLatestWorks）。
+// トップページ（top-page「P2 刷新での変更」）。データの取得はここだけで行い、各セクションにはドメイン型の値を渡す。
+// 人物情報はリポジトリ内データ（getProfile）、実績は CMS（getLatestWorks）。Contact の帯は BaseLayout が出す。
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TopKv from '../components/top/TopKv.astro';
-import TopMessage from '../components/top/TopMessage.astro';
+import TopHero from '../components/top/TopHero.astro';
+import TopForYou from '../components/top/TopForYou.astro';
 import TopWorks from '../components/top/TopWorks.astro';
 import TopAbout from '../components/top/TopAbout.astro';
 import { getProfile } from '../lib/profile';
@@ -16,8 +16,13 @@ const works = await getLatestWorks(TOP_WORKS_LIMIT);
 ---
 
 <BaseLayout>
-  <TopKv kv={profile.kv} />
-  <TopMessage message={profile.message} />
+  <TopHero name={profile.name} role={profile.role} strength={profile.strength} />
+  <TopForYou items={profile.forYou} />
   <TopWorks works={works} />
-  <TopAbout about={profile.about} socials={profile.socials} />
+  <TopAbout
+    name={profile.name}
+    role={profile.role}
+    about={profile.about}
+    socials={profile.socials}
+  />
 </BaseLayout>

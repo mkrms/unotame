@@ -264,3 +264,193 @@ HTML の検査方法は X-1（`node-html-parser` と `test:dist`。D-012 で決�
 | X-1 | ビルド成果物（`dist/*.html`）の検査方法。今の Vitest は `environment: 'node'` で HTML パーサが無い | **決定（D-012）**: 開発依存に `node-html-parser` を入れ、`tests/dist/*.test.ts` を「`CMS_SOURCE=fixture npm run build` の後に実行する」別スクリプト `test:dist` にする（top-page・works-list・works-detail で共通）。パッケージ追加は承認済み（インストールは実装時）。通常の `npm test`（`include: tests/**/*.test.ts`）から `tests/dist/` を外す方法は実装時に決める。**実装（2026-10-27）**: `vitest.config.ts` の `exclude` で外し、`vitest.dist.config.ts` で `tests/dist/` だけを実行する。`test:dist` はビルドを含まず、フィクスチャでビルドされた `dist/` でなければ分かるメッセージで止まる。`dist/` を無視する `.gitignore`・`.prettierignore` の指定は `/dist/`（ルートだけ）にした（`tests/dist/` まで無視されていたため）。**P2 の CI（PR チェック）で `CMS_SOURCE=fixture` のビルド → `test:dist` を組み込むこと**（2026-10-27 レビュー指摘。今は手動実行のみ） |
 | X-2 | コンポーネント単体の描画テスト（0 件表示など、フィクスチャでは起きない状態） | 実装時に確認: Astro のコンテナ API（`experimental_AstroContainer`。Astro 7 での名前・安定性）で `TopWorks` を描画して検査する。使えない場合は開発サーバーでの目視確認に落とす。**確認済み（2026-10-27）**: `experimental_AstroContainer` で描画でき、`npm test` の中で実行している（`tests/components/`） |
 | X-3 | 共通カードのクラス名（`c-work-card` を新設し、現行の重複を 1 つにまとめる） | **決定（D-012）**: `c-work-card`（style-migration S-3） |
+
+## P2 刷新での変更（ステップ 2。2026-12-22 承認）
+
+> 見た目の正本は `spec/design/design-policy.md`（D-014・D-015）とデザインキャンバスのモック（Main / Phone）。進め方は `.claude/docs/design-renewal-plan.md`。
+> 上の P1 の記述のうち、ここに書いたものを置き換える。書いていないこと（データの出どころの分離、`getProfile()`・`getLatestWorks(6)`、
+> コンポーネントがドメイン型だけを受け取ること、`id="about"`、SNS の新しいタブと `rel="noopener"`、0 件の文言 T-4）は P1 のまま。
+
+### 変更の一覧
+| 対象 | P1 | P2 刷新 |
+|---|---|---|
+| セクション | KV / Message / Works / About | **Hero / For you / Works / About**（＋ ステップ 1 の Contact の帯） |
+| `h1` | 名前 `Niiyama Keisuke` | **メッセージ「ただ、“アナタ”のために。」**（R-5） |
+| 肩書き | `full-stack web engineer` | **`Technical Director`**（名前の下に差し色の短い線を添える。Hero と About の 2 か所） |
+| スキル 9 個 | KV に 1 列で並べる | For you の 3 項目にタグとして振り分ける（D-015） |
+| Message | 見出し・6 行・署名 | Hero の見出しと For you の 3 項目に吸収する。署名と「私は、“アナタ”に合わせた、最適なWebソリューションを提供しています。」は載せない（R-6） |
+| 実績 | カードのグリッド（`WorkCard` / `c-work-card`） | **行のリスト**（`WorkRow` / `c-work-row`。R-3）。トップ・一覧・詳細の Latest で同じ部品 |
+| View More | ボタン「View More」を下に | Works の見出しの右に「すべての実績を見る →」（ピル） |
+| About | 写真・名前・経歴・SNS アイコン | 屋号の読みと由来のカード・名前・肩書き・経歴・SNS の行リスト（写真なし。アイコンなし。R-1） |
+| 引用符 | `"アナタ"`（直線の引用符） | **`“アナタ”`**（モック・Contact の帯と同じ曲がった引用符。R-7） |
+
+### コンポーネント構成
+```
+src/pages/index.astro                    … getProfile() と getLatestWorks(6) を呼び、各セクションへ渡す（P1 のまま）
+src/components/top/TopHero.astro         … props: { name: Profile['name']; role: string; strength: string[] }  （新設）
+src/components/top/TopForYou.astro       … props: { items: Profile['forYou'] }                                 （新設）
+src/components/top/TopWorks.astro        … props: { works: Work[] }（WorkRow を使う）
+src/components/top/TopAbout.astro        … props: { name; role; about: Profile['about']; socials: SocialLink[] }
+src/components/works/WorkRow.astro       … 実績の行 1 つ分（WorkCard.astro を作り替えて改名。R-3）
+```
+- `TopKv.astro`・`TopMessage.astro`・`WorkCard.astro` は消す。`ViewMoreLink.astro` は詳細の Latest と 404 でまだ使うので残す（ステップ 3・4 で見直す）。
+
+### `Profile` 型（作り替え後）
+```ts
+export type SocialLink = {
+  id: 'x' | 'zenn' | 'qiita' | 'note' | 'github';
+  label: string;   // サービス名（表示する文字。リンクのアクセシブルネームにも使う）
+  url: string;     // https の絶対 URL
+  // icon は消す（R-1）
+};
+
+export type Profile = {
+  name: { ja: string; en: string };   // '新山 慶介' / 'Niiyama Keisuke'
+  role: string;                        // 'Technical Director'
+  /** Hero の強みの一文。1 要素 = 1 行 */
+  strength: string[];
+  /** For you の 3 項目（表示順どおり。番号は 01〜 を表示側で付ける） */
+  forYou: { lines: string[]; tags: string[] }[];
+  about: {
+    reading: string;                              // 'ウノテイム'
+    origins: { title: string; text: string }[];   // 由来 2 つ
+    bio: string[];                                // 1 要素 = 1 行（T-1 の受け取り待ちは P1 のまま）
+  };
+  socials: SocialLink[];  // X / Zenn / Qiita / note / GitHub の順
+};
+```
+- 文言はプレーンテキストのまま（HTML を含めない）。Hero の見出し「ただ、“アナタ”のために。」は、差し色の下線を付ける部分があるので `TopHero.astro` のマークアップに書く（サイトの軸のメッセージで、差し替える想定が無い）。
+
+| 項目 | 値 |
+|---|---|
+| `strength` | `営業・ディレクション・制作のあいだに立ち、` / `“アナタ”との対話と業界の知識から、` / `本当に必要な仕組みを設計し、カタチにします。` |
+| `forYou[0]` | `“アナタ”のビジネスを` / `もっと多くの人に。`、タグ: サイトコーディング・Webライティング・広告運用 |
+| `forYou[1]` | `“アナタ”の考えが` / `すぐにカタチにできるように。`、タグ: フロントエンド構築・バックエンド構築・API構築・システム設計 |
+| `forYou[2]` | `“アナタ”の笑顔が` / `ずっと続くように。`、タグ: ディレクション・WordPress構築 |
+| `about.origins` | `U のため`：`“アナタ”のために。` / `U NO TAME`：`縛られない。肩書きや領域にとらわれず、つなぎ、つくる。` |
+| `about.bio` | P1 の 3 行のまま（T-1） |
+
+### マークアップ
+```html
+<!-- Hero -->
+<section class="p-top-hero" aria-labelledby="top-hero-heading">
+  <span class="p-top-hero__quote" aria-hidden="true">“</span>             <!-- PC のみ -->
+  <h1 class="p-top-hero__title" id="top-hero-heading">ただ、<br><span class="p-top-hero__mark">“アナタ”</span>の<br>ために。</h1>
+  <div class="p-top-hero__footer">
+    <p class="c-person"><span class="c-person__ja">新山 慶介</span><span class="c-person__en">Niiyama Keisuke</span><span class="c-person__role">Technical Director</span></p>
+    <p class="p-top-hero__strength">{strength を <br> でつなぐ}</p>
+  </div>
+</section>
+
+<!-- For you -->
+<section class="p-top-for-you" aria-labelledby="top-for-you-heading">
+  <p class="c-eyebrow">For you</p>
+  <h2 class="p-top-for-you__title" id="top-for-you-heading">“アナタ”のために、<wbr>できること。</h2>
+  <ol class="p-top-for-you__list">
+    <li class="p-top-for-you__item">
+      <span class="p-top-for-you__num" aria-hidden="true">01</span>       <!-- 番号と差し色の点は装飾。順番は <ol> が伝える -->
+      <h3 class="p-top-for-you__heading">“アナタ”のビジネスを<br>もっと多くの人に。</h3>
+      <ul class="p-top-for-you__tags" aria-label="関連するスキル"><li class="c-tag">サイトコーディング</li>…</ul>
+    </li>
+  </ol>
+</section>
+
+<!-- Works -->
+<section class="p-top-works" aria-labelledby="top-works-heading">
+  <div class="c-section-head">
+    <h2 class="c-section-head__title" id="top-works-heading">Works</h2>
+    <a class="c-pill-link" href="/works/">すべての実績を見る<span aria-hidden="true"> →</span></a>
+  </div>
+  <ul class="c-work-list"><li class="c-work-list__item"><WorkRow work headingLevel={3} /></li>…</ul>   <!-- 0 件は P1 のとおり <p> -->
+</section>
+
+<!-- About（id="about" は P1 のまま） -->
+<section class="p-top-about" id="about" aria-labelledby="top-about-heading">
+  <div class="p-top-about__side">
+    <div class="c-section-head"><h2 class="c-section-head__title" id="top-about-heading">About</h2></div>
+    <div class="p-top-about__brand">
+      <p class="p-top-about__brand-name"><span lang="en">UNOTAME</span><span>［ウノテイム］</span></p>
+      <ol class="p-top-about__origins"><li><span class="p-top-about__origin-title">U のため</span><span>“アナタ”のために。</span></li>…</ol>
+    </div>
+  </div>
+  <div class="p-top-about__main">
+    <p class="c-person">…（Hero と同じ部品）</p>
+    <p class="p-top-about__bio">{bio を <br> でつなぐ}</p>
+    <ul class="p-top-about__links">
+      <li><a href="https://x.com/niiyamakeisuke/" target="_blank" rel="noopener" aria-label="X（新しいタブで開きます）">X<span aria-hidden="true">↗</span></a></li>…
+    </ul>
+  </div>
+</section>
+```
+- 見出しの構造: `h1`（Hero）→ `h2`（For you / Works / About）→ `h3`（For you の各項目・実績のタイトル）。セクションの `aria-labelledby` は P1 と同じ考え方で、id を
+  `top-hero-heading`・`top-for-you-heading`・`top-works-heading`・`top-about-heading` にする（`top-kv-heading`・`top-message-heading` は無くなる）。
+- 名前・肩書きのかたまり（`c-person`）は Hero と About で同じ部品にする（Astro の部品 `Person.astro`、props: `name`・`role`）。
+- `c-eyebrow`（小さな英字ラベル）・`c-section-head`（大きな英字の見出し＋右のリンク）・`c-pill-link`・`c-tag` は、Works 一覧・詳細・Contact でも使う前提で Component に置く。
+
+### 実績の行 `WorkRow`（トップ・一覧・詳細の Latest で共通。R-3・R-4）
+```html
+<!-- <ul class="c-work-list"> と <li class="c-work-list__item"> は呼び出し側が持つ（一覧は <li> に data-category を付けるため。P1 と同じ） -->
+<a class="c-work-row" href="/works/{slug}/">
+  <div class="c-work-row__body">
+    <h3 class="c-work-row__title">{title}</h3>
+    <span class="c-work-row__meta">
+      <span class="c-work-row__category">{category.name}</span>
+      <time class="c-work-row__date" datetime="2024-06">2024.06</time>
+    </span>
+  </div>
+  <span class="c-work-row__thumb">
+    <img src="{cmsImageUrl(thumbnail, { width: 400, format: 'webp' })}" width="{thumbnail.width}" height="{thumbnail.height}"
+         alt="" loading="lazy" decoding="async">
+  </span>
+</a>
+```
+- 列: PC は「番号 / タイトル・カテゴリ / 年月 / サムネイル（200px、16:10、角丸 6px）」、SP は「サムネイル（112px）/ タイトル・カテゴリ・年月」の 2 列で番号を消す。
+- **番号は CSS カウンター**（`.c-work-list` で `counter-reset`、`.c-work-list__item` で `counter-increment`、`::before` に `counter(work, decimal-leading-zero)`）。
+  一覧の絞り込みで `hidden` になった行は数えられないので、絞り込み後も「表示順の連番」になる。読み上げはさせない（`content: counter(…) / ""`）。
+- 年月は `work.date`（`YYYY-MM-DD`）から作る。`<time datetime="YYYY-MM">YYYY.MM</time>`。変換は `src/lib/format.ts` の `formatYearMonth()`（Vitest で確認）。
+  実績詳細のページ本体に日付を出さない決まり（works-detail D-7）は変えない（Latest の行には出る）。
+- 画像の `alt` は空（P1 のとおり。リンク内にタイトルとカテゴリの文字がある）。画像の幅は表示 200px の 2 倍で 400 にする（P1 は 800）。
+- ホバー（`@media (hover: hover)`）: 行の背景が surface、サムネイルが 1.05 倍。`prefers-reduced-motion: reduce` では拡大しない（拡大は `no-preference` のときだけ）。
+- 1366px 以下では年月とサムネイルの列を細くする（P1 のまま残る一覧・詳細の狭い入れ物でもはみ出さないように。2026-12-22 レビューで追加）。
+- 一覧（`/works/`）と詳細の Latest も、このステップで行のリストに変わる（部品が共通のため）。両ページのそれ以外の部分（見出し・絞り込み・本文）はステップ 3 で作り替える。
+
+### スタイル（`style-migration.md` の FLOCSS のまま）
+- 新規: `object/project/_top.scss`（`p-top-*`）、`object/component/_work-row.scss`（`c-work-list`・`c-work-row`）、`_person.scss`・`_eyebrow.scss`・`_section-head.scss`・`_pill-link.scss`・`_tag.scss`。
+- 削除: `object/project/_front-page.scss`（`p-front-page-*`）、`object/component/_work-card.scss`。`_works.scss`・`_work-detail.scss` からカードのグリッドの指定を消す。
+- セクションの上下の余白は `clamp(6.4rem, 9vw, 12.8rem)`（モック）。左右は新設の `l-inner`（最大幅 `--container`・左右の余白 `--gutter`）。P1 の `l-container`（幅 65%）は、一覧・詳細を作り替えるステップ 3 まで残す。
+
+### 画像（R-1・R-2）
+- `src/assets/images/profile.png` と `src/assets/images/sns/` の 5 つは使わなくなるので消す（原本は `legacy/assets/img/` に残っている）。
+
+### 受け入れ条件（P1 の「受け入れ条件」の KV・Message・Works・About を置き換える）
+#### データ（Vitest）
+- [ ] `getProfile().role` が `Technical Director`。`forYou` が 3 件で、タグを全部合わせると P1 のスキル 9 個と同じ集合になる（重複なし）。
+- [ ] `about.origins` が 2 件（`U のため`・`U NO TAME`）。`about.reading` が `ウノテイム`。
+- [ ] `socials` が 5 件、`id` が `x, zenn, qiita, note, github` の順、`url` が `https://` で始まる（P1 のまま）。
+- [ ] `formatYearMonth('2024-06-15')` が `{ datetime: '2024-06', label: '2024.06' }`。不正な値はエラーにする。
+#### `dist/index.html`
+- [ ] `<h1>` がちょうど 1 つで、テキストが `ただ、“アナタ”のために。`。`top-kv-heading`・`top-message-heading`・`<aside>` が無い。
+- [ ] Hero に名前（和・英）・`Technical Director`・`strength` の各行がある。
+- [ ] For you の `<ol>` に 3 つの `<li>`、各 `<h3>` に `lines` の各行、タグの `<li>` が `tags` の順で並ぶ。
+- [ ] Works の行が、フィクスチャを `date` 降順にした先頭 6 件と同じ順で、`href` が `/works/{slug}/`。各行に `<h3>` のタイトル・カテゴリ名・
+      `<time datetime="YYYY-MM">`、`alt=""`・`width`・`height`・`loading="lazy"` の `<img>`（`w=400&fm=webp`）。見出しの横のリンクの `href` が `/works/`。
+- [ ] `id="about"` の `<section>` がちょうど 1 つ。読み「ウノテイム」・由来 2 つ・`bio` の各行がある。`<img>` が無い。
+- [ ] SNS のリンクが 5 つ、`socials` の順で、文字が `label`、`target="_blank"`・`rel` に `noopener`・`aria-label` に `label` と「新しいタブで開きます」を含む。
+- [ ] `/works/` と実績詳細の Latest も `c-work-row` の行で、`c-work-card` がどの HTML にも無い。
+- [ ] `dist/index.html` の `id` に重複が無い（P1 のまま）。
+#### ソース
+- [ ] `WorkRow.astro` だけが `c-work-row` を出し、トップ・一覧・Latest がこれを使う（`tests/source/components.test.ts` を置き換える）。
+- [ ] `src/assets/images/profile.png`・`src/assets/images/sns/` が無い。
+#### ブラウザ
+- [ ] PC（1440px）と SP（390px）で、モックと並べて大きな崩れが無い。行のホバーで背景とサムネイルが変わり、`Tab` で行にフォーカスの輪が出る。
+
+### 決めたこと（2026-12-22 承認。推奨どおり）
+| ID | 内容 | 推奨 |
+|---|---|---|
+| R-1 | About の SNS にアイコン画像を残すか | **残さない**（モックどおり、名前 ＋ ↗ の行）。アイコンがある場合より、何のリンクかが文字で確実に分かる |
+| R-2 | 使わなくなる `profile.png`・SNS アイコン 5 つを `src/assets/` から消すか | **消す**（原本は `legacy/` にある。使わない画像を残すと、使っているように見える） |
+| R-3 | 実績の部品の名前 | **`WorkRow.astro` / `c-work-row`（＋ リストの `c-work-list`）に改名する**。カードではなくなるので、名前と見た目を合わせる |
+| R-4 | 行の番号の出し方 | **CSS カウンター**（絞り込み後も表示順の連番になる。読み上げない） |
+| R-5 | `h1` を何にするか | **メッセージ「ただ、“アナタ”のために。」**（モックどおり。名前は直下に `p` で出す。`<title>` は P1 のまま `UNOTAME`） |
+| R-6 | Message の署名と「私は、“アナタ”に合わせた、最適なWebソリューションを提供しています。」 | **載せない**（モックどおり。役割は Hero の強みの一文が引き継ぐ） |
+| R-7 | `"アナタ"` の引用符 | **曲がった引用符 `“アナタ”` にそろえる**（モック・Contact の帯と同じ） |

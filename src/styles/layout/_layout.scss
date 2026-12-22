@@ -42,3 +42,11 @@
     }
   }
 }
+
+// P2 刷新の内側の幅（最大 --container、左右に --gutter）。ヘッダー・フッター・Contact の帯と同じ幅
+// P1 の l-container（幅 65%）は、一覧・詳細を作り替えるステップ 3 まで残す
+.l-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}

@@ -119,7 +119,7 @@ describe('works list: filter', () => {
   it('places the filter before the list in DOM order', () => {
     const html = root.toString();
     const filterIndex = html.indexOf('role="group"');
-    const listIndex = html.indexOf('class="p-works__list"');
+    const listIndex = html.indexOf('class="p-works__list ');
     expect(filterIndex).toBeGreaterThan(-1);
     expect(listIndex).toBeGreaterThan(filterIndex);
   });

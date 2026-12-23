@@ -163,6 +163,14 @@ export function isDevServer(flag: unknown): boolean {
   return flag === true;
 }
 
+/**
+ * ビルドの CMS_SOURCE（未設定なら undefined）。CMS の環境変数を読むのはこのファイルだけにするため、
+ * ほかの場所（お問い合わせのテスト用キーの判定など）はこれを使う。
+ */
+export function readCmsSourceEnv(): string | undefined {
+  return import.meta.env.CMS_SOURCE;
+}
+
 const defaultStore = createCmsStore({
   // 環境変数を読むのはここだけ（PUBLIC_ を付けないのでクライアントには出ない）
   getConfig: () =>

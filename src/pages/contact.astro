@@ -5,14 +5,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactIntro from '../components/contact/ContactIntro.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
 import { resolveContactConfig } from '../lib/contact/config';
-import { isDevServer } from '../lib/cms';
+import { isDevServer, readCmsSourceEnv } from '../lib/cms';
 import { getProfile } from '../lib/profile';
 
 const { turnstileSiteKey, endpoint } = resolveContactConfig(
   {
     PUBLIC_TURNSTILE_SITE_KEY: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
     PUBLIC_CONTACT_ENDPOINT: import.meta.env.PUBLIC_CONTACT_ENDPOINT,
-    CMS_SOURCE: import.meta.env.CMS_SOURCE,
+    CMS_SOURCE: readCmsSourceEnv(),
   },
   { isDev: isDevServer(import.meta.env.UNOTAME_IS_DEV_SERVER) },
 );

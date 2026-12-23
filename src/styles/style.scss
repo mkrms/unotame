@@ -3,6 +3,7 @@
 // CSS を出力するパーシャルを @use するのはこのファイルだけにする。
 
 // Foundation
+@use 'foundation/tokens';
 @use 'foundation/fonts';
 @use 'foundation/base';
 
@@ -12,14 +13,23 @@
 @use 'layout/layout';
 
 // Object / Component
-@use 'object/component/button';
-@use 'object/component/loader';
-@use 'object/component/work-card';
+@use 'object/component/contact-band';
+@use 'object/component/eyebrow';
+@use 'object/component/section-head';
+@use 'object/component/pill-link';
+@use 'object/component/tag';
+@use 'object/component/chip';
+@use 'object/component/breadcrumb';
+@use 'object/component/category-pill';
+@use 'object/component/person';
+@use 'object/component/work-row';
 
 // Object / Project
-@use 'object/project/front-page';
+@use 'object/project/top';
 @use 'object/project/works';
 @use 'object/project/work-detail';
+@use 'object/project/not-found';
+@use 'object/project/contact';
 
 // Object / Utility（最後に置き、ほかのレイヤより優先させる）
 @use 'object/utility/display';

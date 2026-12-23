@@ -1,8 +1,7 @@
 ---
-// 404 ページ（not-found）。CMS のデータを使わない（N-1）。dist/404.html として出力される。
+// 404 ページ（not-found「P2 刷新での変更」）。CMS のデータを使わない（N-1）。dist/404.html として出力される。
 // Apache は深い URL でも URL を変えずにこの中身を返すので、リンク・アセットはルート相対だけにする（相対パスを書かない）。
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ViewMoreLink from '../components/common/ViewMoreLink.astro';
 import { routes } from '../lib/routes';
 ---
 
@@ -10,15 +9,31 @@ import { routes } from '../lib/routes';
   title="ページが見つかりません"
   description="お探しのページは見つかりませんでした。"
   noindex
+  contactBand={false}
 >
-  <div class="l-page__wrapper l-container">
-    <h1 class="l-page-title">404 Not Found</h1>
-    <p>
-      お探しのページは見つかりませんでした。URL が変わったか、ページが削除された可能性があります。
+  <div class="p-not-found l-inner">
+    {/* 大きな 404 は装飾（同じ内容を下の英字ラベルと見出しが伝える） */}
+    <p class="p-not-found__code" aria-hidden="true" lang="en">
+      4<span class="p-not-found__zero">0</span>4
     </p>
-    <ViewMoreLink href={routes.works()} label="実績一覧へ" />
-    <p>
-      <a href={routes.home()}>トップページへ</a>
-    </p>
+    <div class="p-not-found__body">
+      <p class="c-eyebrow" lang="en">
+        404 Not Found
+      </p>
+      <h1 class="p-not-found__title">
+        お探しのページは、
+        <wbr />
+        見つかりませんでした。
+      </h1>
+      <p class="p-not-found__text">URL が変わったか、ページが削除された可能性があります。</p>
+      <div class="p-not-found__actions">
+        <a class="c-pill-link c-pill-link--solid" href={routes.works()}>
+          実績一覧へ<span aria-hidden="true">→</span>
+        </a>
+        <a class="c-pill-link" href={routes.home()}>
+          トップページへ
+        </a>
+      </div>
+    </div>
   </div>
 </BaseLayout>

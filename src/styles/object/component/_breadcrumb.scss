@@ -1,0 +1,42 @@
+// パンくずリスト（works-detail「P2 刷新での変更」）。区切りの「/」は装飾（読み上げない。WD-2）。
+@use '../../foundation/mixins' as *;
+
+.c-breadcrumb {
+  padding-top: clamp(2.4rem, 3vw, 4rem);
+  font-size: 1.3rem;
+  color: var(--color-muted);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    & + &::before {
+      // 代替テキスト構文（/ ''）に未対応のブラウザ向けのフォールバック
+      content: '/';
+      content: '/' / '';
+    }
+
+    &[aria-current='page'] {
+      color: var(--color-ink);
+    }
+  }
+
+  &__link {
+    @include objective;
+
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s;
+
+    @include hover {
+      background-size: 100% 1px;
+    }
+  }
+}

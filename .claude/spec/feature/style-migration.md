@@ -72,10 +72,10 @@ src/styles/
 ├─ layout/
 │  ├─ _header.scss                 … l-header
 │  ├─ _footer.scss                 … l-footer
-│  └─ _layout.scss                 … l-container / l-section-title / l-page / l-single
+│  └─ _layout.scss                 … l-container / l-section-title / l-page / l-single（P2 刷新で l-inner だけに。NF-2）
 └─ object/
    ├─ component/
-   │  ├─ _button.scss              … c-btn-view-more
+   │  ├─ _button.scss              … c-btn-view-more（P2 刷新で削除。NF-2）
    │  ├─ _loader.scss              … c-loader（旧 .loader-bg / .loader）
    │  └─ _work-card.scss           … c-work-card（トップ・一覧・詳細の Latest で共通。S-3）
    ├─ project/
@@ -319,3 +319,63 @@ $breakpoint-sp: 768px;
 | S-8 | 見た目の比較を手動（スクリーンショットの並べ比べ）で行い、画像差分の自動化は P1 では行わないこと | **決定（D-012）**: 本書のとおり |
 | S-9 | トップの `.p-front-page-message main`・`aside` のセレクタを、`<main>` をやめる変更に合わせて書き換えること | **決定（D-012）**: 書き換える。クラス名は `top-page.md` のマークアップに合わせて実装時に付ける（本書の `__body` は仮の名前） |
 | S-10 | `_contact.scss`（Contact Form 7 用）の扱い | 未決: Contact 仕様でフォームの実現手段が決まってから。移す場合は `input[type=…]` などの要素セレクタを `.p-contact` の下に閉じ込める（グローバルに効かせない） |
+
+## P2 刷新での変更（ステップ 1。2026-12-22 承認・実装済み）
+
+> 見た目の正本は `spec/design/design-policy.md`（D-014・D-015）。進め方は `.claude/docs/design-renewal-plan.md`。
+> SCSS の書き方（グローバル・FLOCSS・`@use` の規則・Stylelint）は P1 のまま。変えるのは値と基盤のパーシャル。
+
+### デザイントークン（`foundation/_tokens.scss` を新設。CSS を出力する）
+```scss
+:root {
+  --color-paper: #f4f4f1;
+  --color-surface: #fff;
+  --color-ink: #111;
+  --color-muted: #5c5c58;
+  --color-line: #d9d9d4;
+  --color-accent: #50739f;
+  --color-on-accent: #fff;
+  --color-error: #b3261e;
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Adjusted', yugothic, 'Yu Gothic', 'Noto Sans JP', sans-serif; // Windows の游ゴシックは太さごとに割り当てた別名（本文 Medium・700 以上 Bold。_fonts.scss。2026-12-22 ステップ 3 で変更）
+  --font-en: objective, 'Helvetica Neue', arial, sans-serif;
+  --font-mincho: 'yu-mincho-pr6n', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --container: 128rem;                      // 文字の幅の上限 1280px
+  --gutter: clamp(2rem, 5vw, 6.4rem);       // 左右の余白 20〜64px
+  --header-height: 7.6rem;                  // ヘッダーの高さの目安（scroll-padding-top に使う。2026-12-22 レビューで追記）
+}
+```
+- `style.scss` の Foundation の先頭（`fonts` の前）で `@use` する。
+- `_variables.scss` の `$color-primary`・`$color-secondary`・`$color-bg` は消し、使っている箇所は CSS 変数に置き換える。ブレークポイントの変数は残す。
+- 明朝の代替を `sans-serif` から明朝系に直す（S-5 ③の解消）。`mincho` mixin は `font-family: var(--font-mincho)` にする。`objective` mixin は `font-family: var(--font-en)` にし、太さは使う側で指定する。
+
+### ルートの文字サイズ（R-1）
+- `html { font-size: 62.5%; }`（ブラウザの既定 16px のとき 1rem = 10px）。画面幅で変えない。
+  - 今の `calc(10 / 1366 * 100vw)`（SP は `/ 375`）をやめる。基準の幅（1366px・375px）では 1rem = 10px で今と同じなので、P1 の各ページの見た目は大きくは変わらない。
+    基準から離れた幅（特に 768px 付近。今は約 2 倍）で文字が大きくなりすぎなくなる（S-5 ②の解消）。
+  - `%` にするので、ブラウザの文字サイズの設定が効く。
+- `body`: `font-family: var(--font-sans)`、`font-size: 1.6rem`（SP も 1.6rem。P1 の SP 1.2rem は vw で拡大される前提の値だったため）、`line-height: 1.8`、
+  背景 `--color-paper`、文字 `--color-ink`。
+- 日本語の改行: `word-break: auto-phrase; line-break: strict;`（対応していないブラウザでは普通の改行になるだけ）。
+
+### フォント
+- Objective の `@font-face` は P1 のまま（Regular 400 / Medium 500 / Black 700）。モックの 900 は Black（700）で出す。WOFF2 化は P2「パフォーマンス」。
+
+### 共通の決まり（`foundation/_base.scss`）
+- `:where(a, button, input, textarea, select, summary):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }`
+- `@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }`
+- ホバーの演出は `@media (hover: hover)` の中に書く（新しく書くスタイルの決まり。P1 から残る部品は、各ステップで作り替えるときに直す）。
+
+### 出力順（`style.scss`）の変更
+- `foundation/tokens` を先頭に足す。`object/component/loader` を消し、`object/component/contact-band` を足す。
+
+### 受け入れ条件の変更
+- 消す: 「見た目の比較手順（P1 の確認方法）」による現行サイトとの一致（刷新後はモックと比べる）。
+- 足す:
+  - [ ] `dist/` の CSS に `--color-accent:#50739f`（圧縮後の形）があり、`#005321` が無い。
+  - [ ] `html` の `font-size` に `vw` を使っていない。
+  - [ ] `src/styles/` に `_loader.scss` が無い。
+
+### 決めたこと（2026-12-22 承認。推奨どおり）
+| ID | 内容 | 推奨 |
+|---|---|---|
+| R-1 | ルートの文字サイズ | `62.5%`（1rem = 10px）。P1 の rem の値をそのまま使え、ブラウザの文字サイズ設定も効く |

@@ -1,0 +1,51 @@
+// 名前と肩書き（Hero・About。design-policy「屋号・人物の表記」）。肩書きの前に差し色の短い線
+@use '../../foundation/mixins' as *;
+
+.c-person {
+  &__ja {
+    display: block;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  &__en {
+    @include objective;
+
+    display: block;
+    font-size: 1.4rem;
+    color: var(--color-muted);
+  }
+
+  &__role {
+    @include objective;
+
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.4rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+
+    &::before {
+      content: '';
+      width: 2.4rem;
+      height: 1.5px;
+      background-color: var(--color-accent);
+    }
+  }
+
+  &--large &__ja {
+    font-size: clamp(2.4rem, 2.6vw, 3.2rem);
+    line-height: 1.3;
+  }
+
+  &--large &__en {
+    margin-top: 0.4rem;
+    font-size: 1.5rem;
+  }
+
+  &--large &__role {
+    margin-top: 1.2rem;
+  }
+}

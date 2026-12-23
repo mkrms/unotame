@@ -194,3 +194,71 @@ src/components/common/ViewMoreLink.astro    … top-page.md
 | D-6 | 実績 1 件だけのときの Latest | **決定（D-012）**: 見出しごと出さず、View More だけ |
 | D-7 | 実績日（`date`）を詳細に表示するか（現行は表示なし） | **決定（D-012）**: P1 は表示しない（現行どおり）。P2 のデザイン刷新で検討 |
 | D-8 | ヘッダー画像の幅（`w=1600`） | **決定（D-012）**: P1 は `w=1600`。P2「パフォーマンス / a11y」で `srcset` と合わせて見直す |
+
+## P2 刷新での変更（ステップ 3。2026-12-22。ユーザーの一任により推奨で進めた）
+
+> 見た目の正本は `spec/design/design-policy.md`「実績詳細」とデザインキャンバスのモック（WorkDetail / WorkDetail-sp）。
+> データの流れ（`getStaticPaths`・`selectLatestWorks`・Latest 3 件・自身を除く）、本文の `set:html` を `WorkBody.astro` だけにすること、サムネイルの `fetchpriority="high"`・`alt`（D-5）・`w=1600`（D-8）、
+> 日付を出さないこと（D-7）は P1 のまま。2026-12-22 の一任により、下の決めること（WD-1〜WD-3）は推奨どおりで進めた。
+
+### 変更の一覧
+| 対象 | P1 | P2 刷新 |
+|---|---|---|
+| パンくずリスト | なし | **追加**（`Top / Works / 作品名`。`nav aria-label="パンくずリスト"` ＋ `ol`、最後は `aria-current="page"`）。構造化データは P2「SEO / OGP」（WD-1） |
+| カテゴリ | サムネイルの下に「カテゴリー：{名前}」のリンク | 作品名の上に**ピル形のリンク**（差し色の点つき。`/works/?category={slug}`） |
+| 作品名 | 明朝の `l-page-title` | ゴシックの太字の大きな見出し（`h1`） |
+| サムネイル | 幅いっぱい・影 | **16:9**・角丸（`object-fit: cover`） |
+| 本文 | 1 列 | 2 列（左に英字ラベル「Overview」、右に本文）。SP は 1 列 |
+| 本文のスタイル | 枠で囲った箇条書き、`ol` にも黒丸 | `h2` は下に罫線、`h3` は差し色の点、`ul` の印は差し色、**`ol` は数字**（本文の色。P1 指摘の解消）、リンクは下線、`iframe`・`video` は幅に合わせ、`table`・`pre` は横スクロール |
+| Latest | 明朝の見出し ＋ View More ボタン | 上に罫線、大きな英字の `Latest` と右に「すべての実績を見る →」（`c-pill-link`）。実績 1 件だけのとき（D-6）は、見出しと一覧を出さずにリンクだけ |
+
+### マークアップ
+```html
+<div class="l-inner">
+  <nav class="c-breadcrumb" aria-label="パンくずリスト">
+    <ol class="c-breadcrumb__list">
+      <li><a href="/" lang="en">Top</a></li>
+      <li><a href="/works/" lang="en">Works</a></li>
+      <li aria-current="page">{title}</li>
+    </ol>
+  </nav>   <!-- 区切りの「/」は CSS（::before）で出す（装飾） -->
+  <article class="p-work-detail" aria-labelledby="work-title">
+    <header class="p-work-detail__header">
+      <a class="c-category-pill" href="/works/?category={slug}">{category.name}</a>
+      <h1 class="p-work-detail__title" id="work-title">{title}</h1>
+    </header>
+    <img class="p-work-detail__thumbnail" …（P1 のまま）>
+    <div class="p-work-detail__content">
+      <p class="c-eyebrow" lang="en">Overview</p>
+      <div class="p-work-detail__body">{set:html}</div>
+    </div>
+  </article>
+  <section class="p-work-detail__latest" aria-labelledby="work-latest-heading">
+    <div class="c-section-head c-section-head--small">
+      <h2 class="c-section-head__title" id="work-latest-heading" lang="en">Latest</h2>
+      <a class="c-pill-link" href="/works/">すべての実績を見る<span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="c-work-list">…（WorkRow、h3）</ul>
+  </section>
+</div>
+```
+- `WorkDetailHeader.astro` は、カテゴリと作品名（`header`）を出す部品に作り替える。サムネイルはページ側に置く。パンくずは `Breadcrumb.astro`（`common/`。props: `items: { label; href?; lang? }[]`）。
+- `ViewMoreLink` は詳細では使わなくなる（404 だけが使う。ステップ 4 で見直す）。→ ステップ 4 で削除した（not-found NF-2）。
+
+### スタイル
+- `object/project/_work-detail.scss` を作り直す（本文は `p-work-detail__body` の中の要素セレクタ。P1 と同じくブロックの中に閉じる）。
+- 新設: `object/component/_breadcrumb.scss`・`_category-pill.scss`。`c-section-head--small`（Latest の見出しを `clamp(4rem, 6vw, 8.8rem)` に）。
+
+### 受け入れ条件（P1 の「ページ生成」「Latest・View More」に足す・置き換える）
+- [ ] 各ページにパンくずリストがあり、`Top`→`/`、`Works`→`/works/`、最後が作品名で `aria-current="page"`。
+- [ ] カテゴリのピルが `h1` より前にあり、`href` が `/works/?category={slug}`。「カテゴリー：」の文字が無い。
+- [ ] 「Overview」のラベルと本文がある。本文のスタイルで `ol` の `list-style-type` が `decimal`（CSS の検査）。
+- [ ] Latest の見出しの横の `c-pill-link` が `/works/` を指す。`View More` の文字が無い。実績 1 件だけの場合（コンテナ API）は、見出しと一覧が無くリンクだけ。
+- [ ] （ブラウザ）PC と SP でモックと大きな違いが無い。
+
+### 決めたこと（2026-12-22。一任により推奨どおり）
+| ID | 内容 | 決定 |
+|---|---|---|
+| WD-1 | パンくずに構造化データ（`BreadcrumbList`）を付けるか | このステップでは付けない（P2「SEO / OGP」でまとめて扱う） |
+| WD-2 | パンくずの区切り「/」 | CSS の `::before` で出し、読み上げさせない（`content: '/' / ''`） |
+| WD-3 | Latest で 0 件のときの表示（D-6 の「View More だけ」） | 「すべての実績を見る →」のリンクだけを出す（同じ役割の新しい部品に置き換える） |

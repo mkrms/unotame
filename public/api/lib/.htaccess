@@ -1,0 +1,2 @@
+# public/api/lib/ は contact.php から読み込むだけ。ブラウザからの直接のアクセスは禁止する（contact）
+Require all denied

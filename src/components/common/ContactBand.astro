@@ -1,0 +1,21 @@
+---
+// Contact の帯（layout.md「P2 刷新での変更」）。BaseLayout が <main> の最後に出す（/contact/ と 404 では出さない）。
+import { routes } from '../../lib/routes';
+---
+
+<section class="c-contact-band" aria-labelledby="contact-band-title">
+  <div class="c-contact-band__body">
+    <p class="c-contact-band__label">Contact</p>
+    <h2 class="c-contact-band__title" id="contact-band-title">
+      “アナタ”のお話、
+      <br />
+      聞かせてください。
+    </h2>
+    <div class="c-contact-band__footer">
+      <p class="c-contact-band__lead">お仕事のご相談・お問い合わせはこちらから。</p>
+      <a class="c-contact-band__button" href={routes.contact()}>
+        お問い合わせ<span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

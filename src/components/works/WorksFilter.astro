@@ -1,45 +1,67 @@
 ---
-// 実績一覧のカテゴリ絞り込み UI（works-list）。ボタン群と結果件数の読み上げ（role="status"）。
-// 静的 HTML では「全て」が選択状態。挙動は works-filter-controller.ts（素の TS）を <script> で起動する。
+// 実績一覧のカテゴリ絞り込み UI（works-list「P2 刷新での変更」）。ピル形のボタン（件数つき）と、結果の件数の文（画面にも出す）。
+// 静的 HTML では「すべて」が選択状態。挙動は works-filter-controller.ts（素の TS）を <script> で起動する。
 // JS が無効なときもボタンは表示したまま（押しても変化しない。L-4）。
 // 親（ページ側）は、このコンポーネントと一覧を含む要素に data-works-filter-root（WORKS_FILTER_ROOT_ATTR）を付けること。
 // 付いていないと <script> が対象を見つけられず、絞り込みが動かない。
 import type { Category } from '../../lib/domain/work';
+import { ALL_WORKS_LABEL, describeFilterResult } from '../../lib/works-filter';
 
 type Props = {
   /** getCategoriesInUse() の順（実績 1 件以上のカテゴリ） */
   categories: Category[];
+  /** countWorksByCategory() の結果 */
+  counts: Map<string, number>;
+  /** 全件数 */
+  total: number;
 };
 
-const { categories } = Astro.props;
+const { categories, counts, total } = Astro.props;
 ---
 
 <div class="p-works__filter" role="group" aria-labelledby="works-filter-heading">
-  <h2 id="works-filter-heading" class="p-works__filter-title">
+  <h2 id="works-filter-heading" class="p-works__filter-title" lang="en">
     Category
   </h2>
   <ul class="p-works__filter-list">
-    {/* 「全て」は 'all' ではなく data-filter="" で表す（all というカテゴリ slug も作れるため） */}
+    {/* 「すべて」は 'all' ではなく data-filter="" で表す（all というカテゴリ slug も作れるため） */}
     <li>
-      <button type="button" class="p-works__filter-button" data-filter="" aria-pressed="true">
-        全て
+      <button
+        type="button"
+        class="c-chip"
+        data-filter=""
+        data-label={ALL_WORKS_LABEL}
+        aria-pressed="true"
+      >
+        {ALL_WORKS_LABEL}{' '}
+        <span class="c-chip__count">
+          {total}
+          <span class="u-visually-hidden">件</span>
+        </span>
       </button>
     </li>
     {categories.map((category) => (
       <li>
         <button
           type="button"
-          class="p-works__filter-button"
+          class="c-chip"
           data-filter={category.slug}
+          data-label={category.name}
           aria-pressed="false"
         >
-          {category.name}
+          {category.name}{' '}
+          <span class="c-chip__count">
+            {counts.get(category.slug) ?? 0}
+            <span class="u-visually-hidden">件</span>
+          </span>
         </button>
       </li>
     ))}
   </ul>
 </div>
-<p class="u-visually-hidden" role="status" data-works-filter-status></p>
+<p class="p-works__status" role="status" data-works-filter-status>
+  {describeFilterResult(null, undefined, total)}
+</p>
 
 <script>
   import { WORKS_FILTER_ROOT_ATTR } from '../../lib/works-filter';

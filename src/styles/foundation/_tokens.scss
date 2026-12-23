@@ -1,0 +1,21 @@
+// デザイントークン（P2 刷新。design-policy・style-migration「P2 刷新での変更」）。CSS カスタムプロパティとして :root に出力する。
+// ライトだけ（ダークは作らない。D-015）。
+:root {
+  --color-paper: #f4f4f1;
+  --color-surface: #fff;
+  --color-ink: #111;
+  --color-muted: #5c5c58;
+  --color-line: #d9d9d4;
+  --color-accent: #50739f;
+  --color-on-accent: #fff;
+  --color-error: #b3261e;
+  --font-sans:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Adjusted', yugothic, 'Yu Gothic',
+    'Noto Sans JP', sans-serif; // Windows の游ゴシックは太さごとに割り当てた別名（foundation/_fonts）。Regular は細く薄く見えるため
+
+  --font-en: objective, 'Helvetica Neue', arial, sans-serif;
+  --font-mincho: 'yu-mincho-pr6n', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --container: 128rem;
+  --gutter: clamp(2rem, 5vw, 6.4rem);
+  --header-height: 7.6rem; // ヘッダーの高さの目安（scroll-padding-top に使う）
+}

@@ -1,0 +1,266 @@
+// トップページ（p-top-*。top-page「P2 刷新での変更」）。見た目の正本はデザインキャンバスのモック（Main / Phone）。
+// 要素の基本スタイル（section の padding、h2・h3 の SP の大きさ）は、ここのクラスの指定で上書きする。
+@use '../../foundation/mixins' as *;
+
+// セクションの上下の余白（モック）
+%top-section {
+  padding-block: clamp(6.4rem, 9vw, 12.8rem);
+}
+
+// Hero ----------------
+.p-top-hero {
+  position: relative;
+  padding-block: clamp(5.6rem, 10vw, 14rem) clamp(5.6rem, 8vw, 11.2rem);
+
+  // 右上の大きな引用符（装飾。PC のみ）
+  &__quote {
+    @include objective;
+
+    position: absolute;
+    right: var(--gutter);
+    top: clamp(2.4rem, 5vw, 7.2rem);
+    font-size: clamp(20rem, 26vw, 36rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-accent);
+    pointer-events: none;
+
+    @include sp {
+      display: none;
+    }
+  }
+
+  &__title {
+    @include mincho;
+
+    position: relative;
+    font-size: clamp(4.4rem, 11vw, 14.8rem);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: 0.02em;
+  }
+
+  // "アナタ" の差し色の下線
+  &__mark {
+    background: linear-gradient(transparent 64%, var(--color-accent) 64% 90%, transparent 90%);
+  }
+
+  &__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.4rem clamp(3.2rem, 6vw, 9.6rem);
+    align-items: end;
+    margin-top: clamp(4rem, 6vw, 8rem);
+    padding-top: 2.8rem;
+    border-top: 1px solid var(--color-line);
+
+    @include sp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__strength {
+    font-size: clamp(1.5rem, 1.4vw, 1.7rem);
+    line-height: 2;
+  }
+}
+
+// For you ----------------
+.p-top-for-you {
+  @extend %top-section;
+
+  &__title {
+    @include mincho;
+
+    margin: 1.2rem 0 clamp(3.2rem, 5vw, 6.4rem);
+    font-size: clamp(2.8rem, 4vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: 9.6rem minmax(0, 1fr) minmax(0, 30rem);
+    gap: 1.2rem 3.2rem;
+    align-items: start;
+    padding-block: clamp(2.4rem, 3vw, 4rem);
+    border-top: 1px solid var(--color-line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    @include sp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // 番号の前の差し色の点
+  &__num {
+    @include objective;
+
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+
+    &::before {
+      content: '';
+      width: 1rem;
+      height: 1rem;
+      border-radius: 999px;
+      background-color: var(--color-accent);
+    }
+  }
+
+  &__heading {
+    @include mincho;
+
+    font-size: clamp(2.2rem, 2.6vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.5;
+
+    @include sp {
+      font-size: 2.2rem;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+}
+
+// Works ----------------
+.p-top-works {
+  @extend %top-section;
+
+  &__empty {
+    padding-block: 2.4rem;
+    color: var(--color-muted);
+  }
+}
+
+// About ----------------
+.p-top-about {
+  @extend %top-section;
+
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3.2rem clamp(3.2rem, 6vw, 9.6rem);
+  align-items: start;
+
+  @include sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // 屋号の読みと由来のカード
+  // 見出しとの間は c-section-head の margin-bottom
+  &__brand {
+    padding: clamp(2.4rem, 3vw, 3.2rem);
+    border-radius: 1.2rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+
+  &__brand-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.2rem;
+  }
+
+  &__brand-en {
+    @include objective;
+
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  &__brand-reading {
+    font-size: 1.5rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  &__origins {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    margin-top: 1.6rem;
+    counter-reset: origin;
+  }
+
+  // 由来の番号は差し色の丸（装飾。順番は <ol> が伝える）
+  &__origin {
+    display: grid;
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+    column-gap: 0.8rem;
+    counter-increment: origin;
+
+    &::before {
+      @include objective;
+
+      content: counter(origin);
+      content: counter(origin) / '';
+      grid-row: 1 / span 2;
+      display: grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      margin-top: 0.3rem;
+      border-radius: 999px;
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+  }
+
+  &__origin-title {
+    @include objective;
+
+    font-weight: 700;
+  }
+
+  &__origin-text {
+    font-size: 1.4rem;
+    color: var(--color-muted);
+  }
+
+  &__bio {
+    margin-top: 2.4rem;
+    line-height: 2;
+  }
+
+  &__links {
+    margin-top: 3.2rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  &__link-item {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  &__link {
+    @include objective;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 5.2rem;
+    padding: 0 0.8rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+    transition: background-color 0.3s;
+
+    @include hover {
+      background-color: var(--color-surface);
+    }
+  }
+}

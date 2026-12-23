@@ -1,30 +1,41 @@
 ---
-// 実績一覧（works-list）。全件をビルド時に出力し、カテゴリの絞り込みはクライアント側の素の TS で行う。
-// 静的 HTML では全カードが表示状態（hidden を付けない）。データの取得はここだけで行う。
+// 実績一覧（works-list「P2 刷新での変更」）。全件をビルド時に出力し、カテゴリの絞り込みはクライアント側の素の TS で行う。
+// 静的 HTML では全行が表示状態（hidden を付けない）。データの取得はここだけで行う。
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import WorkCard from '../../components/works/WorkCard.astro';
+import WorkRow from '../../components/works/WorkRow.astro';
 import WorksFilter from '../../components/works/WorksFilter.astro';
 import { getAllWorks, getCategoriesInUse } from '../../lib/cms';
-import { WORKS_FILTER_ROOT_ATTR } from '../../lib/works-filter';
+import { countWorksByCategory, WORKS_FILTER_ROOT_ATTR } from '../../lib/works-filter';
 import { EMPTY_WORKS_MESSAGE } from '../../data/site';
 
+// <title> は P1 のまま（works-list W-1）。h1 は英字の Works
 const PAGE_TITLE = '記事・実績一覧';
 
 const works = await getAllWorks(); // 検証済み・date 降順
 const categories = await getCategoriesInUse(); // 実績 1 件以上・管理画面の並び順
+const counts = countWorksByCategory(works);
 ---
 
 <BaseLayout title={PAGE_TITLE}>
-  <div class="l-page__wrapper l-container">
-    <h1 class="l-page-title">{PAGE_TITLE}</h1>
+  <div class="l-inner">
+    {/* h1 だけを含むので、名前つきのリージョン（section）にはしない */}
+    <div class="p-works-head">
+      <h1 class="p-works-head__title" id="works-heading" lang="en">
+        Works
+      </h1>
+      <p class="p-works-head__lead">
+        “アナタ”と、
+        <wbr />
+        カタチにしてきたもの。
+      </p>
+    </div>
     {works.length > 0 ? (
       <div class="p-works" {...{ [WORKS_FILTER_ROOT_ATTR]: '' }}>
-        {/* 絞り込みは DOM では一覧より前（PC で右に置くのは CSS） */}
-        <WorksFilter categories={categories} />
-        <ul class="p-works__list">
+        <WorksFilter categories={categories} counts={counts} total={works.length} />
+        <ul class="p-works__list c-work-list">
           {works.map((work) => (
-            <li class="p-works__item" data-category={work.category.slug}>
-              <WorkCard work={work} headingLevel={2} />
+            <li class="p-works__item c-work-list__item" data-category={work.category.slug}>
+              <WorkRow work={work} headingLevel={2} />
             </li>
           ))}
         </ul>

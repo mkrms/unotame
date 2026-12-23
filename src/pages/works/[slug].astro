@@ -1,13 +1,16 @@
 ---
-// 実績詳細（works-detail）。全実績の /works/{slug}/ を生成する。
+// 実績詳細（works-detail「P2 刷新での変更」）。全実績の /works/{slug}/ を生成する。
 // 全件の取得は getStaticPaths で一度だけ行い、Latest（自身を除いた最新 3 件）も props で渡す。
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/common/Breadcrumb.astro';
 import WorkDetailHeader from '../../components/works/WorkDetailHeader.astro';
 import WorkBody from '../../components/works/WorkBody.astro';
 import LatestWorks from '../../components/works/LatestWorks.astro';
 import { getAllWorks } from '../../lib/cms';
+import { cmsImageUrl } from '../../lib/cms/image';
 import type { Work } from '../../lib/domain/work';
 import { selectLatestWorks } from '../../lib/related-works';
+import { routes } from '../../lib/routes';
 
 export async function getStaticPaths() {
   // getStaticPaths はページの他の変数を参照できないので、件数はここに置く
@@ -31,14 +34,33 @@ const { work, latest } = Astro.props;
 ---
 
 <BaseLayout title={work.title} description={work.description}>
-  <div class="l-single__wrapper l-container">
-    <h1 class="l-page-title">{work.title}</h1>
-    <div class="p-work-detail">
-      <article class="p-work-detail__content">
-        <WorkDetailHeader work={work} />
+  <div class="l-inner">
+    <Breadcrumb
+      items={[
+        { label: 'Top', href: routes.home(), lang: 'en' },
+        { label: 'Works', href: routes.works(), lang: 'en' },
+        { label: work.title },
+      ]}
+    />
+    <article class="p-work-detail" aria-labelledby="work-title">
+      <WorkDetailHeader work={work} />
+      {/* ページの最初に見える大きな画像なので lazy にしない。alt は CMS の代替テキスト（無ければ空。D-5） */}
+      <img
+        class="p-work-detail__thumbnail"
+        src={cmsImageUrl(work.thumbnail, { width: 1600, format: 'webp' })}
+        width={work.thumbnail.width}
+        height={work.thumbnail.height}
+        alt={work.thumbnail.alt}
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="p-work-detail__content">
+        <p class="c-eyebrow" lang="en">
+          Overview
+        </p>
         <WorkBody html={work.bodyHtml} />
-      </article>
-      <LatestWorks works={latest} />
-    </div>
+      </div>
+    </article>
+    <LatestWorks works={latest} />
   </div>
 </BaseLayout>

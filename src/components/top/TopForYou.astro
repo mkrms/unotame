@@ -1,0 +1,40 @@
+---
+// トップの For you（top-page「P2 刷新での変更」）。3 項目に、関連するスキルをタグで添える（D-015）。
+import type { ForYouItem } from '../../lib/domain/profile';
+import Lines from '../common/Lines.astro';
+
+type Props = {
+  items: ForYouItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<section class="p-top-for-you l-inner" aria-labelledby="top-for-you-heading">
+  <p class="c-eyebrow" lang="en">
+    For you
+  </p>
+  <h2 class="p-top-for-you__title" id="top-for-you-heading">
+    “アナタ”のために、
+    <wbr />
+    できること。
+  </h2>
+  <ol class="p-top-for-you__list">
+    {items.map((item, index) => (
+      <li class="p-top-for-you__item">
+        {/* 番号と点は装飾。順番は <ol> が伝える */}
+        <span class="p-top-for-you__num" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <h3 class="p-top-for-you__heading">
+          <Lines lines={item.lines} />
+        </h3>
+        <ul class="p-top-for-you__tags" aria-label="関連するスキル">
+          {item.tags.map((tag) => (
+            <li class="c-tag">{tag}</li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+</section>

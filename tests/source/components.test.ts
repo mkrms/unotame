@@ -1,7 +1,8 @@
 // コンポーネントの使い方のソース検査（tests/styles/source.test.ts と同じく import.meta.glob の ?raw で読む）。
-// - top-page「共通」: WorkCard は 1 か所で定義され、トップ・一覧・詳細の 3 ページが使っている
+// - top-page「P2 刷新での変更」: WorkRow は 1 か所で定義され、トップ・一覧・詳細の 3 ページが使っている
 // - works-detail「ページ生成」: set:html を使っているのは WorkBody.astro だけ
 // - not-found「ビルド成果物」: 404 ページは CMS のデータに依存しない（import をたどって src/lib/cms に届かない）
+import { existsSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -17,9 +18,9 @@ const srcFiles = import.meta.glob<string>('../../src/**/*.{astro,ts}', {
   eager: true,
 });
 
-const WORK_CARD = '../../src/components/works/WorkCard.astro';
+const WORK_ROW = '../../src/components/works/WorkRow.astro';
 const WORK_BODY = '../../src/components/works/WorkBody.astro';
-const PAGES_USING_WORK_CARD = [
+const PAGES_USING_WORK_ROW = [
   '../../src/pages/index.astro',
   '../../src/pages/works/index.astro',
   '../../src/pages/works/[slug].astro',
@@ -49,26 +50,33 @@ function reachableFrom(path: string): Set<string> {
   return seen;
 }
 
-describe('WorkCard', () => {
+describe('WorkRow', () => {
   it('exists', () => {
-    expect(astroFiles[WORK_CARD]).toBeDefined();
+    expect(astroFiles[WORK_ROW]).toBeDefined();
   });
 
-  it('is the only .astro file with the card markup (c-work-card)', () => {
+  it('is the only .astro file with the row markup (c-work-row)', () => {
     const files = Object.entries(astroFiles)
-      .filter(([, source]) => /\bc-work-card\b/.test(source))
+      .filter(([, source]) => /\bc-work-row\b/.test(source))
       .map(([path]) => path);
-    expect(files).toEqual([WORK_CARD]);
+    expect(files).toEqual([WORK_ROW]);
   });
 
-  it('is the only file named WorkCard', () => {
-    const files = Object.keys(srcFiles).filter((path) => /\/WorkCard\.[^/]+$/.test(path));
-    expect(files).toEqual([WORK_CARD]);
+  it('is the only file named WorkRow', () => {
+    const files = Object.keys(srcFiles).filter((path) => /\/WorkRow\.[^/]+$/.test(path));
+    expect(files).toEqual([WORK_ROW]);
   });
 
-  it.each(PAGES_USING_WORK_CARD)('is used by %s', (page) => {
+  it('leaves no old card markup (c-work-card) or WorkCard file', () => {
+    const files = Object.entries(srcFiles)
+      .filter(([path, source]) => /\bc-work-card\b|WorkCard/.test(path + source))
+      .map(([path]) => path);
+    expect(files).toEqual([]);
+  });
+
+  it.each(PAGES_USING_WORK_ROW)('is used by %s', (page) => {
     expect(astroFiles[page]).toBeDefined();
-    expect(reachableFrom(page)).toContain(WORK_CARD);
+    expect(reachableFrom(page)).toContain(WORK_ROW);
   });
 });
 
@@ -119,5 +127,13 @@ describe('set:html', () => {
       .filter(([, source]) => /set:html\s*=/.test(source))
       .map(([path]) => path);
     expect(files).toEqual([WORK_BODY]);
+  });
+});
+
+describe('removed images (top-page R-2)', () => {
+  it('has no profile photo or SNS icons in src/assets', () => {
+    const root = new URL('../../src/assets/images/', import.meta.url);
+    expect(existsSync(new URL('profile.png', root))).toBe(false);
+    expect(existsSync(new URL('sns/', root))).toBe(false);
   });
 });

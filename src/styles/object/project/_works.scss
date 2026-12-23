@@ -1,82 +1,70 @@
-// 実績一覧（p-works）。legacy/assets/css/Object/Project/_works.scss から移植。
-// 実績カード 1 枚分は object/component/_work-card.scss（S-3）。ここには並べ方と絞り込み UI を置く。
-// works-list L-8: legacy の li { display: none }・.is-show・.is-active は移さない。
-// 非表示は hidden 属性（foundation の [hidden]）、選択中のボタンは [aria-pressed='true'] で装飾する。
-@use '../../foundation/variables' as *;
+// 実績一覧（p-works-head・p-works。works-list「P2 刷新での変更」）。見た目の正本はモック（WorksList）。
+// 実績の行は object/component/_work-row.scss、絞り込みのボタンは object/component/_chip.scss。
+// works-list L-8: 非表示は hidden 属性（foundation の [hidden]）、選択中のボタンは [aria-pressed='true'] で装飾する。
 @use '../../foundation/mixins' as *;
 
-.p-works {
-  display: flex;
+// 見出し（大きな英字の Works と明朝の一文）
+.p-works-head {
+  padding-block: clamp(5.6rem, 9vw, 12.8rem) clamp(3.2rem, 5vw, 6.4rem);
 
-  // 絞り込みは DOM では一覧より前。PC は legacy どおり右側（row-reverse）、SP は上（legacy の column-reverse と同じ見え方）
-  flex-direction: row-reverse;
-  justify-content: space-between;
+  &__title {
+    @include objective;
 
-  @include sp {
-    flex-direction: column;
+    font-size: clamp(6.4rem, 14vw, 20rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
   }
 
-  // 一覧（legacy の __body）
-  &__list {
-    width: 80%;
+  &__lead {
+    @include mincho;
+
+    margin-top: clamp(2rem, 3vw, 3.2rem);
+    font-size: clamp(2rem, 2.4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+.p-works {
+  padding-bottom: clamp(6.4rem, 9vw, 12.8rem);
+
+  // 絞り込み（Category のラベルとピル形のボタン）
+  &__filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 2%;
-    row-gap: 2rem;
-
-    @include sp {
-      width: 100%;
-    }
+    align-items: center;
+    gap: 1.2rem 2.4rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-ink);
   }
 
-  // カードの影・比率は c-work-card 側（画像）
-  &__item {
-    width: 44%;
-
-    @include sp {
-      width: 100%;
-    }
-  }
-
-  // 絞り込み（legacy の __sidebar）
-  &__filter {
-    width: 20%;
-    padding-left: 1rem;
-    border-left: 1px solid $color-primary;
-
-    @include sp {
-      width: 100%;
-      margin-bottom: 3rem;
-    }
-  }
-
-  // legacy の <span>Category</span>。h2 の基本スタイル（SP 2.8rem）に負けないよう大きさを指定する
+  // h2 の基本スタイル（SP 2.8rem）より、クラスの指定が優先される
   &__filter-title {
     @include objective;
 
-    display: block;
-    font-size: 2rem;
-    margin-bottom: 1rem;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--color-muted);
   }
 
-  &__filter-button {
+  &__filter-list {
     display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: 1rem;
-    text-align: left;
-    cursor: pointer;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
 
-    // 矢印は飾りなので読み上げさせない（代替テキストを空にする）
-    &::after {
-      // 代替テキスト構文（/ ''）に未対応のブラウザ向けのフォールバック
-      content: '→';
-      content: '→' / '';
-    }
+  // 結果の件数の文（role="status"。画面にも出す。W-2）
+  &__status {
+    margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+    color: var(--color-muted);
+  }
 
-    &[aria-pressed='true'] {
-      background-color: $color-primary;
-      color: white;
-    }
+  &__empty {
+    padding-block: 2.4rem;
+    color: var(--color-muted);
   }
 }

@@ -4,11 +4,11 @@ import { globalNav } from '../../src/data/navigation';
 import navigationSource from '../../src/data/navigation.ts?raw';
 
 describe('globalNav', () => {
-  it('lists ABOUT, WORKS and CONTACT in order', () => {
+  it('lists Works, About and Contact in order (P2 renewal, layout R-5)', () => {
     expect(globalNav.map((item) => [item.label, item.href])).toEqual([
-      ['ABOUT', '/#about'],
-      ['WORKS', '/works/'],
-      ['CONTACT', '/contact/'],
+      ['Works', '/works/'],
+      ['About', '/#about'],
+      ['Contact', '/contact/'],
     ]);
   });
 

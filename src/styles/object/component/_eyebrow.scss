@@ -1,0 +1,10 @@
+// 小さな英字ラベル（For you・Category・Overview など。design-policy「書体」）
+@use '../../foundation/mixins' as *;
+
+.c-eyebrow {
+  @include objective;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}

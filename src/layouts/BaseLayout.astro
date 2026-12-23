@@ -1,11 +1,12 @@
 ---
 // 全ページ共通の骨格（layout.md）。CSS は destyle → style.scss の順に読み込む（この順で出力される）。
+// P2 刷新でローダーを廃止し（D-015）、Contact の帯を <main> の最後に出すようにした（layout.md R-3）。
 import 'destyle.css';
 import '../styles/style.scss';
 import BaseHead from '../components/layout/BaseHead.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
-import Loader from '../components/common/Loader.astro';
+import ContactBand from '../components/common/ContactBand.astro';
 import { site } from '../data/site';
 import { buildPageTitle } from '../lib/meta';
 
@@ -16,11 +17,11 @@ type Props = {
   description?: string;
   /** 404 で true */
   noindex?: boolean;
-  /** トップだけ true（現行どおり） */
-  loader?: boolean;
+  /** 既定 true。Contact の帯を <main> の最後に出すか。/contact/ と 404 は false */
+  contactBand?: boolean;
 };
 
-const { title, description, noindex = false, loader = false } = Astro.props;
+const { title, description, noindex = false, contactBand = true } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
 
@@ -33,24 +34,18 @@ const pathname = Astro.url.pathname;
       noindex={noindex}
       pathname={pathname}
     />
-    {loader && (
-      <noscript>
-        {/* JS が無効のときはローダーを最初から出さない（style 要素は head にだけ置ける。Astro に処理させないよう is:inline） */}
-        <style is:inline>
-          .c-loader {
-            display: none !important;
-          }
-        </style>
-      </noscript>
-    )}
+    {/* JS が動く環境の目印。SP のメニューを最初から閉じた状態で描画し、開閉時のずれを防ぐ（layout.md R-2） */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <slot name="head" />
   </head>
   <body>
-    {loader && <Loader />}
     <Header pathname={pathname} />
     <main id="main">
       <slot />
+      {contactBand && <ContactBand />}
     </main>
-    <Footer pathname={pathname} />
+    <Footer />
   </body>
 </html>

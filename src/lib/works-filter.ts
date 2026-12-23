@@ -6,6 +6,9 @@ export type WorksFilter = string | null;
 
 export const CATEGORY_QUERY_KEY = 'category';
 
+/** 「すべて」のボタンの表記（works-list W-3） */
+export const ALL_WORKS_LABEL = 'すべて';
+
 /**
  * 絞り込みの対象範囲（ボタン群と一覧を含む要素）に付ける属性。
  * WorksFilter.astro の <script> がこの属性を持つ要素を探して起動する（ページ・dist 検査と共通）。
@@ -51,4 +54,15 @@ export function describeFilterResult(
 ): string {
   if (filter === null) return `すべての実績 ${visibleCount} 件を表示しています`;
   return `${categoryName ?? filter} の実績 ${visibleCount} 件を表示しています`;
+}
+
+/** カテゴリ（slug）ごとの実績の件数（絞り込みのボタンに添える。ビルド時に数える） */
+export function countWorksByCategory(
+  works: readonly { category: { slug: string } }[],
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const work of works) {
+    counts.set(work.category.slug, (counts.get(work.category.slug) ?? 0) + 1);
+  }
+  return counts;
 }

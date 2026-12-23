@@ -27,12 +27,21 @@
   }
 }
 
+// 英字（Objective）。太さは使う側で指定する（P2 刷新）。
 @mixin objective {
-  font-family: objective, sans-serif;
-  font-weight: bold;
+  font-family: var(--font-en);
 }
 
-// 明朝体は Adobe Fonts（yu-mincho-pr6n）。読み込めないときは代替の sans-serif で表示される（現行どおり。S-1・S-5 ③）。
+// 明朝体は Adobe Fonts（yu-mincho-pr6n）。読み込めないときは端末の明朝で表示される（P2 刷新で S-5 ③を解消）。
 @mixin mincho {
-  font-family: 'yu-mincho-pr6n', sans-serif;
+  font-family: var(--font-mincho);
+}
+
+// ホバーできる環境だけで演出する（SP でタップ後にホバーの状態が残らないように。P2 刷新）
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
 }

@@ -36,14 +36,14 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 
 ## 未決事項（まとめ）
 
-- **お問い合わせの送信方式**: 比較検討中（下記の候補）。
+- **お問い合わせの送信方式**: 決定（Xserver 上の PHP。D-017・`spec/feature/contact.md`）。実装済み（PR #12）。下の比較は検討の記録として残す。
 - **URL 設計の残り**: 方針は D-009 で確定。現行パーマリンク・カテゴリ一覧・`.htaccess` の確認、旧 ID ⇔ slug の
   対応表づくり、`/feed/` と旧画像 URL の扱いが残っている（`url-design.md` の未決事項）。
 - **CMS 連携の残り**: 方針は D-010 で確定。無料プランで使える機能（Webhook・並べ替え等）の確認、画像の代替テキストを入力できるか（C-8）などが残っている（`cms-integration.md` の未決事項）。
-- **P1 ページ仕様の残り**: 方針は D-012 で確定。ユーザー側の宿題が 2 つ（Adobe Fonts の管理画面での確認〈style-migration S-1 の前提条件〉、About の最新の経歴文〈top-page T-1〉）。
+- **P1 ページ仕様の残り**: 方針は D-012 で確定。ユーザー側の宿題が 1 つ（Adobe Fonts の管理画面での確認〈style-migration S-1 の前提条件〉）。About の経歴文（top-page T-1）は 2026-12-24 に差し替えた。
   実装時に確かめる項目（not-found N-3、top-page X-2 など）は各仕様の未決事項に残している。
 
-### お問い合わせ方式の候補（比較検討用）
+### お問い合わせ方式の候補（比較検討用。D-017 で決定済み）
 
 | 方式 | 概要 | 主な観点 |
 |---|---|---|
@@ -58,9 +58,9 @@ designer はここを起点に機能仕様（`spec/feature/`）へ展開する�
 
 ## 次のアクション
 
-- P1 の残り: お問い合わせ（送信方式を決めて仕様化・実装）。共通レイアウト・スタイル移植・トップ・Works 一覧/詳細・404 は実装済み（PR #5・#6）。
-- P2 デザイン刷新: 方向性と細部を決め（D-014・D-015）、実装計画（`design-renewal-plan.md`）を作った。ステップ 0（docs を main へ）から順に進める。
+- P1: お問い合わせ（PR #12）と旧 URL からの 301 リダイレクト（`dist/.htaccess` の生成。PR #7）まで実装済み。
+- P2 デザイン刷新: 実装済み（PR #8〜#11。`design-renewal-plan.md`）。
 - ユーザー側の宿題が残っている。
   - Adobe Fonts の管理画面で、Web プロジェクト（kit `woq0phd`）が有効で `yu-mincho-pr6n` を含むか、`localhost` と `unotame.com` で配信されるかを確認する（Adobe Fonts の読み込みを実装する前に必要。style-migration S-1）。
-  - About の最新の経歴文を渡す（届くまでは現行の文を転記する。top-page T-1）。
-- お問い合わせ方式は未決（`contact-options.md` の質問への回答をもとに決める）。
+  - お問い合わせの本番の準備（メールアカウント・SPF/DKIM・PHP 8.1 以上・設定ファイル・Turnstile のキー。`contact.md` の本番の確認項目）。
+- 残りの作業: SEO/OGP・パフォーマンス・a11y、コンテンツ移行（旧 ID を入れたら `EXPECTED_LEGACY_WORK_REDIRECTS` を上げる）、CI と自動デプロイ、本番切替。

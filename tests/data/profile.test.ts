@@ -42,11 +42,11 @@ describe('getProfile (top-page「P2 刷新での変更」)', () => {
     expect(profile.about.origins.map((origin) => origin.title)).toEqual(['U のため', 'U NO TAME']);
   });
 
-  it('keeps the current bio until the new one arrives (top-page T-1)', () => {
+  it('has the latest bio (top-page T-1)', () => {
     expect(profile.about.bio).toEqual([
       '2021年よりWeb系フリーランスとして活動。',
       '2023年にWebディレクターとして制作会社へ就職。',
-      '2024年現在、会社員 兼 フリーランスとしてIT全般の業務に従事。',
+      '2025年にフリーランスとして独立。',
     ]);
   });
 
